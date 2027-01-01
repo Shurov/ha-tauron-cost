@@ -1,5 +1,7 @@
 # Tauron Cost (zone pricing) — Home Assistant
 
+[![CI](https://github.com/Shurov/ha-tauron-cost/actions/workflows/ci.yml/badge.svg)](https://github.com/Shurov/ha-tauron-cost/actions/workflows/ci.yml)
+
 ## Configurable zones and dated prices (development version)
 
 The three consumption inputs can be mapped to exact `tauron_importer:` statistic
@@ -44,7 +46,10 @@ It is zone-aware for **G12** (two tariff zones): separate import prices for day
 
 ## Setup
 
-1. Install via HACS (custom repository, category "Integration"), restart.
+1. In HACS, add `https://github.com/Shurov/ha-tauron-cost` as a custom repository
+   in the **Integration** category. Select a [fork release](https://github.com/Shurov/ha-tauron-cost/releases),
+   download it, and restart Home Assistant. For a prerelease, use **Redownload**
+   in HACS and select its version explicitly if it is not offered by default.
 2. Settings → Devices & Services → Add Integration → **Tauron Cost**.
    The Tauron importer is detected automatically; enter your four PLN/kWh prices
    (defaults are placeholders — use your own from the invoice).
@@ -62,3 +67,20 @@ Change prices anytime via **Configure** — the cost history is rebuilt. The
 - Only reads statistics and writes derived ones; it never touches your meter or
   the Tauron account.
 - Not affiliated with Tauron or the Tauron AMIplus integration.
+
+## Development and releases
+
+This fork tracks [davo22/ha-tauron-cost](https://github.com/davo22/ha-tauron-cost).
+Review upstream changes before merging them into the fork. The fourth version
+component identifies a fork release, for example `1.0.7.1` on upstream `1.0.7`.
+
+To publish, update the version in `custom_components/tauron_cost/manifest.json`
+and merge the change to `main`. Run **Publish HACS release** from Actions and
+enter the same version without the `v` prefix. The workflow runs CI on that
+commit, creates the matching tag, and publishes a GitHub release. HACS uses
+GitHub's source archive. Leave **Publish as a prerelease** enabled for builds
+that still need testing on a live Home Assistant instance.
+
+Run the unit tests locally with `python -m unittest discover -s tests -v`.
+CI also checks integration imports against Home Assistant 2025.8.0 and the
+latest release, plus Hassfest and HACS validation.

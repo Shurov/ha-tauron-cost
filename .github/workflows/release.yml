@@ -1,0 +1,73 @@
+name: Publish HACS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Manifest version to publish (without v)
+        required: true
+        type: string
+      prerelease:
+        description: Publish as a prerelease
+        type: boolean
+        default: true
+      notes:
+        description: Release notes (optional)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-hacs-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    with:
+      expected_tag: ${{ format('v{0}', inputs.version) }}
+
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          main_tip=$(git ls-remote --exit-code "$url" refs/heads/main | cut -f1)
+          if [[ "$main_tip" != "$GITHUB_SHA" ]]; then
+            echo "::error::main changed during validation. Run the workflow again."
+            exit 1
+          fi
+
+          # Create the tag once. A retry can reuse a tag at the same commit.
+          ref="refs/tags/$tag"
+          tag_tip=$(git ls-remote "$url" "$ref" | cut -f1)
+          if [[ -z "$tag_tip" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$GITHUB_SHA" --silent
+          elif [[ "$tag_tip" != "$GITHUB_SHA" ]]; then
+            echo "::error::$tag already points to another commit."
+            exit 1
+          fi
+
+          args=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "$tag")
+          if [[ "$PRERELEASE" == true ]]; then
+            args+=(--prerelease)
+          fi
+          if [[ -n "$NOTES" ]]; then
+            printf '%s\n' "$NOTES" | gh release create "$tag" "${args[@]}" --notes-file -
+          else
+            gh release create "$tag" "${args[@]}" --generate-notes
+          fi
