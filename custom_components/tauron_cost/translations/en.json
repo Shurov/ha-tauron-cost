@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices.",
+        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices. Zone 3 generation credit requires its generation statistic ID.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -12,7 +12,9 @@
           "price_t3": "Zone 3 import price (PLN/kWh)",
           "source_t1": "Zone 1 consumption statistic ID (optional)",
           "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)"
+          "source_t3": "Zone 3 consumption statistic ID (optional)",
+          "credit_t3": "Zone 3 generation credit (PLN/kWh)",
+          "generation_source_t3": "Zone 3 generation statistic ID (optional)"
         }
       }
     },
@@ -28,7 +30,7 @@
     "step": {
       "init": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices.",
+        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices. Zone 3 generation credit requires its generation statistic ID.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -37,7 +39,9 @@
           "price_t3": "Zone 3 import price (PLN/kWh)",
           "source_t1": "Zone 1 consumption statistic ID (optional)",
           "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)"
+          "source_t3": "Zone 3 consumption statistic ID (optional)",
+          "credit_t3": "Zone 3 generation credit (PLN/kWh)",
+          "generation_source_t3": "Zone 3 generation statistic ID (optional)"
         }
       }
     },

@@ -21,6 +21,8 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_CREDIT_T1,
     CONF_CREDIT_T2,
+    CONF_CREDIT_T3,
+    CONF_GENERATION_SOURCE_T3,
     CONF_PRICE_T1,
     CONF_PRICE_T2,
     CONF_PRICE_T3,
@@ -51,13 +53,14 @@ def _price_schema(current: dict[str, Any]) -> vol.Schema:
             for key, default in PRICE_FIELDS
         }
     fields[vol.Optional(CONF_PRICE_T3, default=current.get(CONF_PRICE_T3, 0.0))] = price
-    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
+    fields[vol.Optional(CONF_CREDIT_T3, default=current.get(CONF_CREDIT_T3, 0.0))] = price
+    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3, CONF_GENERATION_SOURCE_T3):
         fields[vol.Optional(key, default=current.get(key, ""))] = TextSelector()
     return vol.Schema(fields)
 
 
 def _validate(user_input: dict[str, Any]) -> dict[str, str]:
-    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
+    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3, CONF_GENERATION_SOURCE_T3):
         value = user_input.get(key) or ""
         if value and not value.strip().startswith("tauron_importer:"):
             return {"base": "invalid_source"}

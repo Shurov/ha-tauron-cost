@@ -55,3 +55,19 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
                 "tauron_importer:meter_consumption_zone_3")
         self.assertEqual(count, 2)
         self.assertEqual([point["sum"] for point in saved], [4, 10])
+
+    async def test_third_zone_generation_credit(self):
+        source = "tauron_importer:meter_generation_zone_3"
+        options = {"generation_source_t3": source, "credit_t3": 0.75}
+        configured = dict((item.cost_key, sid) for item, sid in stats.configured_series(options))
+        self.assertEqual(configured["credit_zone_3"], source)
+        self.assertNotIn("cost_zone_3", configured)
+        self.assertNotIn("credit_zone_3", dict((item.cost_key, sid) for item, sid in stats.configured_series({})))
+        saved = []
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        with patch.object(stats, "_last_cost", AsyncMock(return_value=(None, 0))), \
+             patch.object(stats, "_importer_changes", AsyncMock(return_value=[(start, 4)])), \
+             patch.object(stats, "async_add_external_statistics", side_effect=lambda h, m, p: saved.extend(p)):
+            count = await stats.async_update_all(object(), "", options)
+        self.assertEqual(count, 1)
+        self.assertEqual(saved[0]["sum"], 3)
