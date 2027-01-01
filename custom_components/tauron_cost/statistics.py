@@ -33,9 +33,13 @@ from .const import (
     CONF_PRICE_T3,
     CONF_CREDIT_T3,
     CONF_GENERATION_SOURCE_T3,
+    CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3,
 )
 
+from .rates import parse_rates, price_on
+
 _LOGGER = logging.getLogger(__name__)
+RATE_KEYS = {"price_t1": CONF_RATES_T1, "price_t2": CONF_RATES_T2, "price_t3": CONF_RATES_T3}
 
 
 async def async_detect_prefix(hass: HomeAssistant) -> str | None:
@@ -102,7 +106,7 @@ async def _importer_changes(
 
 async def async_update_series(
     hass: HomeAssistant, prefix: str, series: CostSeries, price: float,
-    source_id: str | None = None,
+    source_id: str | None = None, rates=None,
 ) -> int:
     """Extend one cost statistic with new hours of importer data x price."""
     cost_id = f"{DOMAIN}:{series.cost_key}"
@@ -116,7 +120,7 @@ async def async_update_series(
     if not changes:
         return 0
 
-    metadata, points = _build_statistics(series, changes, price, running=running)
+    metadata, points = _build_statistics(series, changes, price, rates, running)
     async_add_external_statistics(hass, metadata, points)
     return len(points)
 
@@ -125,7 +129,7 @@ def _build_statistics(series, changes, price, rates=None, running=0):
     """Prepare all calculated points before changing the recorder."""
     points = []
     for start, change in changes:
-        value = change * price
+        value = change * price_on(rates or [], dt_util.as_local(start).date(), price)
         running += value
         points.append(StatisticData(start=start, state=round(value, 4), sum=round(running, 4)))
     metadata = StatisticMetaData(
@@ -174,8 +178,10 @@ async def async_rebuild_all(hass, prefix, options):
         if not changes:
             _LOGGER.warning("No hourly changes for source %s; preserving existing statistic", source)
             continue
+        rate_key = RATE_KEYS.get(series.price_option)
+        rates = parse_rates(options.get(rate_key, "")) if rate_key else []
         prepared.append(_build_statistics(series, changes,
-                                        options.get(series.price_option, series.default_price)))
+                                        options.get(series.price_option, series.default_price), rates))
     if prepared:
         from homeassistant.components.recorder.tasks import RecorderTask
 
@@ -224,7 +230,9 @@ async def async_update_all(hass: HomeAssistant, prefix: str, prices: dict) -> in
         try:
             if not source and not prefix:
                 continue
-            total += await async_update_series(hass, prefix, series, price, source)
+            rate_key = RATE_KEYS.get(series.price_option)
+            rates = parse_rates(prices.get(rate_key, "")) if rate_key else []
+            total += await async_update_series(hass, prefix, series, price, source, rates)
         except Exception:  # noqa: BLE001 - one bad series must not stop the rest
             _LOGGER.exception("Failed updating cost series %s", series.cost_key)
     if total:

@@ -28,7 +28,7 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
                 for item in serialized:
                     with self.subTest(path=path, kind=kind, section=item["name"]):
                         self.assertEqual(item["type"], "expandable")
-                        self.assertEqual(item["expanded"], item["name"] not in ("generation_sources",))
+                        self.assertEqual(item["expanded"], item["name"] not in ("generation_sources", "price_history"))
                         self.assertTrue(sections[item["name"]]["description"])
                         self.assertEqual(set(sections[item["name"]]["data"]),
                                          {field["name"] for field in item["schema"]})
@@ -105,6 +105,24 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         with patch("custom_components.tauron_cost.async_rebuild_all", AsyncMock()) as rebuild:
             await _async_options_updated(object(), entry)
         self.assertEqual(rebuild.await_args.args[2]["credit_t3"], 0.7)
+
+    async def test_dated_history_round_trip_and_invalid_history(self):
+        options = flow.TauronCostOptionsFlow()
+        values = flow._price_schema({})({
+            "price_history": {"rates_t3": '{"2024-01-01":1.25}'},
+        })
+        with patch("custom_components.tauron_cost.config_flow.async_source_ids", AsyncMock(return_value=set())), \
+             patch.object(options, "async_create_entry", side_effect=lambda **kw: kw):
+            result = await options.async_step_init(values)
+        self.assertEqual(result["data"]["rates_t3"], '{"2024-01-01":1.25}')
+        with patch.object(options, "async_show_form", side_effect=lambda **kw: kw):
+            result = await options.async_step_init({"price_history": {"rates_t3": "invalid"}})
+        self.assertEqual(result["errors"], {"base": "invalid_rates"})
+
+    def test_existing_history_can_be_cleared(self):
+        schema = flow._price_schema({"rates_t3": '{"2024-01-01":1.25}'})
+        flat = flow._flatten_input(schema({"price_history": {"rates_t3": ""}}))
+        self.assertFalse(flat.get("rates_t3"))
 
     async def test_missing_source_is_rejected(self):
         options = flow.TauronCostOptionsFlow()
