@@ -1,5 +1,21 @@
 # Tauron Cost (zone pricing) — Home Assistant
 
+## Configurable zones (development version)
+
+The three consumption inputs can be mapped to exact `tauron_importer:` statistic
+IDs. For G13 enter the three **consumption** zone IDs, not the overall total;
+match each ID to the price for that zone. Leave the third ID empty for two
+zones. Empty zone 1 and 2 IDs retain the original G12 balanced-source defaults.
+The existing two generation credit series still use balanced G12 sources.
+
+Each zone's configured price is applied to **all** historical hours; changing
+a price rebuilds the history using that price. Enter all applicable variable
+charges and taxes to get a useful bill estimate.
+
+This development version has not yet been validated against a live HA instance.
+Back up Home Assistant before trying it. Corrections to already imported source
+statistics are not automatically reflected; changing options triggers a rebuild.
+
 Keeps **electricity cost statistics** for the Energy dashboard current when your
 consumption comes from the [Tauron AMIplus](https://github.com/PiotrMachowski/Home-Assistant-custom-components-Tauron-AMIplus)
 integration.

@@ -26,6 +26,10 @@ from .const import (
     IMPORTER_SOURCE,
     SERIES,
     CostSeries,
+    CONF_SOURCE_T1,
+    CONF_SOURCE_T2,
+    CONF_SOURCE_T3,
+    CONF_PRICE_T3,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -86,11 +90,12 @@ async def _importer_changes(
 
 
 async def async_update_series(
-    hass: HomeAssistant, prefix: str, series: CostSeries, price: float
+    hass: HomeAssistant, prefix: str, series: CostSeries, price: float,
+    source_id: str | None = None,
 ) -> int:
     """Extend one cost statistic with new hours of importer data x price."""
     cost_id = f"{DOMAIN}:{series.cost_key}"
-    importer_id = f"{prefix}{series.importer_suffix}"
+    importer_id = source_id or f"{prefix}{series.importer_suffix}"
 
     last_start, running = await _last_cost(hass, cost_id)
     # Read importer data strictly after the last cost hour (or from the start).
@@ -119,13 +124,27 @@ async def async_update_series(
     return len(points)
 
 
-async def async_update_all(hass: HomeAssistant, prefix: str, prices: dict[str, float]) -> int:
+def configured_series(options: dict) -> list[tuple[CostSeries, str | None]]:
+    """Use explicit consumption statistics when supplied; preserve G12 defaults."""
+    sources = (CONF_SOURCE_T1, CONF_SOURCE_T2)
+    result = [(series, options.get(sources[index]) or None)
+              for index, series in enumerate(SERIES[:2])]
+    result.extend((series, None) for series in SERIES[2:])
+    if options.get(CONF_SOURCE_T3):
+        result.append((CostSeries("cost_zone_3", "", CONF_PRICE_T3, 0.0,
+                                  "Tauron koszt T3"), options[CONF_SOURCE_T3]))
+    return result
+
+
+async def async_update_all(hass: HomeAssistant, prefix: str, prices: dict) -> int:
     """Extend all four cost statistics. Returns total points written."""
     total = 0
-    for series in SERIES:
+    for series, source in configured_series(prices):
         price = prices.get(series.price_option, series.default_price)
         try:
-            total += await async_update_series(hass, prefix, series, price)
+            if not source and not prefix:
+                continue
+            total += await async_update_series(hass, prefix, series, price, source)
         except Exception:  # noqa: BLE001 - one bad series must not stop the rest
             _LOGGER.exception("Failed updating cost series %s", series.cost_key)
     if total:

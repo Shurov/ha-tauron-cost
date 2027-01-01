@@ -15,6 +15,7 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    TextSelector,
 )
 
 from .const import (
@@ -22,6 +23,10 @@ from .const import (
     CONF_CREDIT_T2,
     CONF_PRICE_T1,
     CONF_PRICE_T2,
+    CONF_PRICE_T3,
+    CONF_SOURCE_T1,
+    CONF_SOURCE_T2,
+    CONF_SOURCE_T3,
     DEFAULT_CREDIT_T1,
     DEFAULT_CREDIT_T2,
     DEFAULT_PRICE_T1,
@@ -41,12 +46,22 @@ def _price_schema(current: dict[str, Any]) -> vol.Schema:
     price = NumberSelector(
         NumberSelectorConfig(min=0, step="any", mode=NumberSelectorMode.BOX)
     )
-    return vol.Schema(
-        {
+    fields = {
             vol.Required(key, default=current.get(key, default)): price
             for key, default in PRICE_FIELDS
         }
-    )
+    fields[vol.Optional(CONF_PRICE_T3, default=current.get(CONF_PRICE_T3, 0.0))] = price
+    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
+        fields[vol.Optional(key, default=current.get(key, ""))] = TextSelector()
+    return vol.Schema(fields)
+
+
+def _validate(user_input: dict[str, Any]) -> dict[str, str]:
+    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
+        value = user_input.get(key) or ""
+        if value and not value.strip().startswith("tauron_importer:"):
+            return {"base": "invalid_source"}
+    return {}
 
 
 class TauronCostConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -64,6 +79,9 @@ class TauronCostConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Collect the zone prices. The Tauron importer is found at setup time."""
         if user_input is not None:
+            errors = _validate(user_input)
+            if errors:
+                return self.async_show_form(step_id="user", data_schema=_price_schema(user_input), errors=errors)
             await self.async_set_unique_id(DOMAIN)
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
@@ -78,6 +96,9 @@ class TauronCostOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:
+            errors = _validate(user_input)
+            if errors:
+                return self.async_show_form(step_id="init", data_schema=_price_schema(user_input), errors=errors)
             return self.async_create_entry(title="", data=user_input)
         return self.async_show_form(
             step_id="init", data_schema=_price_schema(dict(self.config_entry.options))

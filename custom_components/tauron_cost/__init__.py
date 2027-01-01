@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, SERIES, SERVICE_RECALCULATE
+from .const import DOMAIN, SERIES, SERVICE_RECALCULATE, CONF_PRICE_T3, CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3
 from .statistics import async_detect_prefix, async_update_all
 
 _LOGGER = logging.getLogger(__name__)
@@ -25,17 +25,20 @@ def _prices(entry: TauronCostEntry) -> dict[str, float]:
     for key in prices:
         if key in entry.options:
             prices[key] = float(entry.options[key])
+    prices[CONF_PRICE_T3] = float(entry.options.get(CONF_PRICE_T3, 0))
+    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
+        prices[key] = (entry.options.get(key) or "").strip()
     return prices
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: TauronCostEntry) -> bool:
     """Set up Tauron Cost from a config entry."""
     prefix = await async_detect_prefix(hass)
-    if prefix is None:
+    if prefix is None and not all((entry.options.get(k) or "").strip() for k in (CONF_SOURCE_T1, CONF_SOURCE_T2)):
         raise ConfigEntryNotReady(
             "No Tauron AMIplus zone statistics found yet; will retry."
         )
-    entry.runtime_data = prefix
+    entry.runtime_data = prefix or ""
 
     async def _refresh(_now=None) -> None:
         try:
@@ -62,7 +65,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: TauronCostEntry) ->
     from homeassistant.components.recorder.statistics import clear_statistics
 
     instance = get_instance(hass)
-    ids = [f"{DOMAIN}:{s.cost_key}" for s in SERIES]
+    ids = [f"{DOMAIN}:{s.cost_key}" for s in SERIES] + [f"{DOMAIN}:cost_zone_3"]
     await instance.async_add_executor_job(clear_statistics, instance, ids)
     await async_update_all(hass, entry.runtime_data, _prices(entry))
 

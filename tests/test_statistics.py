@@ -1,0 +1,57 @@
+"""Exercise source mapping and price attribution without a running HA server."""
+import importlib.util
+import sys
+import types
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+ROOT = Path(__file__).parents[1] / "custom_components" / "tauron_cost"
+package = types.ModuleType("tauron_cost_test")
+package.__path__ = [str(ROOT)]
+sys.modules[package.__name__] = package
+for name in ("homeassistant", "homeassistant.components", "homeassistant.components.recorder",
+             "homeassistant.components.recorder.models", "homeassistant.components.recorder.statistics",
+             "homeassistant.core", "homeassistant.util", "homeassistant.util.dt"):
+    sys.modules.setdefault(name, types.ModuleType(name))
+sys.modules["homeassistant.components.recorder"].get_instance = lambda hass: None
+models = sys.modules["homeassistant.components.recorder.models"]
+models.StatisticData = lambda **kwargs: kwargs
+models.StatisticMetaData = lambda **kwargs: kwargs
+models.StatisticMeanType = types.SimpleNamespace(NONE=None)
+recorder_stats = sys.modules["homeassistant.components.recorder.statistics"]
+for name in ("async_add_external_statistics", "get_last_statistics", "list_statistic_ids", "statistics_during_period"):
+    setattr(recorder_stats, name, lambda *args: None)
+sys.modules["homeassistant.core"].HomeAssistant = object
+dt = sys.modules["homeassistant.util.dt"]
+dt.as_local = lambda value: value
+dt.utc_from_timestamp = lambda value: datetime.fromtimestamp(value, timezone.utc)
+dt.as_utc = lambda value: value.astimezone(timezone.utc)
+
+spec = importlib.util.spec_from_file_location("tauron_cost_test.statistics", ROOT / "statistics.py")
+stats = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(stats)
+
+
+class StatisticsTests(unittest.IsolatedAsyncioTestCase):
+    def test_explicit_third_zone_and_legacy_sources(self):
+        series = stats.configured_series({"source_t1": "tauron_importer:meter_consumption_zone_1",
+                                           "source_t3": "tauron_importer:meter_consumption_zone_3"})
+        self.assertEqual(series[0][1], "tauron_importer:meter_consumption_zone_1")
+        self.assertIsNone(series[1][1])
+        self.assertEqual(series[-1][0].cost_key, "cost_zone_3")
+        self.assertEqual(series[-1][1], "tauron_importer:meter_consumption_zone_3")
+
+    async def test_consumption_is_priced_and_accumulated(self):
+        starts = [datetime(2024, 12, 31, 12, tzinfo=timezone.utc),
+                  datetime(2025, 1, 1, 12, tzinfo=timezone.utc)]
+        series = stats.CostSeries("cost_zone_3", "", "price_t3", 0, "T3")
+        saved = []
+        with patch.object(stats, "_last_cost", AsyncMock(return_value=(None, 0))), \
+             patch.object(stats, "_importer_changes", AsyncMock(return_value=[(starts[0], 2), (starts[1], 3)])), \
+             patch.object(stats, "async_add_external_statistics", side_effect=lambda h, m, p: saved.extend(p)):
+            count = await stats.async_update_series(object(), "", series, 2,
+                "tauron_importer:meter_consumption_zone_3")
+        self.assertEqual(count, 2)
+        self.assertEqual([point["sum"] for point in saved], [4, 10])
