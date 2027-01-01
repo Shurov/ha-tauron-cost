@@ -3,32 +3,46 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Ceny jednostkowe w zł/kWh (brutto). Pobór oraz wartość opustu (net-metering) dla każdej strefy G12.",
+        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices.",
         "data": {
-          "price_t1": "Cena poboru — dzień T1 (zł/kWh)",
-          "price_t2": "Cena poboru — noc T2 (zł/kWh)",
-          "credit_t1": "Wartość opustu — dzień T1 (zł/kWh)",
-          "credit_t2": "Wartość opustu — noc T2 (zł/kWh)"
+          "price_t1": "Zone 1 import price (PLN/kWh)",
+          "price_t2": "Zone 2 import price (PLN/kWh)",
+          "credit_t1": "Zone 1 generation credit (PLN/kWh)",
+          "credit_t2": "Zone 2 generation credit (PLN/kWh)",
+          "price_t3": "Zone 3 import price (PLN/kWh)",
+          "source_t1": "Zone 1 consumption statistic ID (optional)",
+          "source_t2": "Zone 2 consumption statistic ID (optional)",
+          "source_t3": "Zone 3 consumption statistic ID (optional)"
         }
       }
     },
     "abort": {
       "no_importer": "Nie znaleziono statystyk stref Tauron AMIplus. Najpierw skonfiguruj integrację Tauron AMIplus i pozwól jej pobrać dane.",
       "already_configured": "Tauron Cost jest już skonfigurowany."
+    },
+    "error": {
+      "invalid_source": "Enter an exact tauron_importer: statistic ID."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Zmiana ceny przebudowuje całą historię kosztów.",
+        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices.",
         "data": {
-          "price_t1": "Cena poboru — dzień T1 (zł/kWh)",
-          "price_t2": "Cena poboru — noc T2 (zł/kWh)",
-          "credit_t1": "Wartość opustu — dzień T1 (zł/kWh)",
-          "credit_t2": "Wartość opustu — noc T2 (zł/kWh)"
+          "price_t1": "Zone 1 import price (PLN/kWh)",
+          "price_t2": "Zone 2 import price (PLN/kWh)",
+          "credit_t1": "Zone 1 generation credit (PLN/kWh)",
+          "credit_t2": "Zone 2 generation credit (PLN/kWh)",
+          "price_t3": "Zone 3 import price (PLN/kWh)",
+          "source_t1": "Zone 1 consumption statistic ID (optional)",
+          "source_t2": "Zone 2 consumption statistic ID (optional)",
+          "source_t3": "Zone 3 consumption statistic ID (optional)"
         }
       }
+    },
+    "error": {
+      "invalid_source": "Enter an exact tauron_importer: statistic ID."
     }
   },
   "services": {
