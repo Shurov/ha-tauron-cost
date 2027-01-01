@@ -1,6 +1,7 @@
 """Derive and extend Tauron cost statistics from the importer's zone data."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import datetime, timedelta
 
@@ -182,8 +183,32 @@ async def async_rebuild_all(hass, prefix, options):
         prepared.append(_build_statistics(series, changes,
                                         options.get(series.price_option, series.default_price), rates))
     if prepared:
-        instance = get_instance(hass)
-        await instance.async_add_executor_job(_replace_statistics, instance, prepared)
+        from homeassistant.components.recorder.tasks import RecorderTask
+
+        loop = asyncio.get_running_loop()
+        done = loop.create_future()
+
+        class ReplaceStatisticsTask(RecorderTask):
+            """Run the transaction on the recorder thread."""
+
+            def run(self, instance):
+                try:
+                    _replace_statistics(instance, prepared)
+                except Exception as error:
+                    loop.call_soon_threadsafe(_complete, error)
+                else:
+                    loop.call_soon_threadsafe(_complete, None)
+
+        def _complete(error):
+            if done.done():
+                return
+            if error is not None:
+                done.set_exception(error)
+            else:
+                done.set_result(None)
+
+        get_instance(hass).queue_task(ReplaceStatisticsTask())
+        await done
 
 
 

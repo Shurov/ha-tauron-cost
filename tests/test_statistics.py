@@ -13,9 +13,11 @@ package.__path__ = [str(ROOT)]
 sys.modules[package.__name__] = package
 for name in ("homeassistant", "homeassistant.components", "homeassistant.components.recorder",
              "homeassistant.components.recorder.models", "homeassistant.components.recorder.statistics",
+             "homeassistant.components.recorder.tasks",
              "homeassistant.core", "homeassistant.util", "homeassistant.util.dt"):
     sys.modules.setdefault(name, types.ModuleType(name))
 sys.modules["homeassistant.components.recorder"].get_instance = lambda hass: None
+sys.modules["homeassistant.components.recorder.tasks"].RecorderTask = object
 models = sys.modules["homeassistant.components.recorder.models"]
 models.StatisticData = lambda **kwargs: kwargs
 models.StatisticMetaData = lambda **kwargs: kwargs
@@ -104,13 +106,14 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         source = "tauron_importer:source"
         start = datetime(2024, 1, 1, tzinfo=timezone.utc)
         changes = AsyncMock(return_value=[(start, 2)])
-        recorder = types.SimpleNamespace(async_add_executor_job=AsyncMock())
+        recorder = types.SimpleNamespace(queue_task=lambda task: task.run(None))
+        prepared = []
         with patch.object(stats, "async_source_ids", AsyncMock(return_value={source})), \
              patch.object(stats, "_importer_changes", changes), \
-             patch.object(stats, "get_instance", return_value=recorder):
+             patch.object(stats, "get_instance", return_value=recorder), \
+             patch.object(stats, "_replace_statistics", side_effect=lambda instance, data: prepared.extend(data)):
             with self.assertRaises(ValueError):
                 await stats.async_rebuild_all(object(), "", {"source_t1": source, "rates_t1": '{"2025-01-01":1}'})
-            recorder.async_add_executor_job.assert_not_awaited()
+            self.assertEqual(prepared, [])
             await stats.async_rebuild_all(object(), "", {"source_t1": source, "rates_t1": '{"2023-01-01":2}'})
-            prepared = recorder.async_add_executor_job.await_args.args[2]
             self.assertEqual(prepared[0][1][0]["sum"], 4)
