@@ -8,7 +8,16 @@ The three consumption inputs can be mapped to exact `tauron_importer:` statistic
 IDs. For G13 enter the three **consumption** zone IDs, not the overall total;
 match each ID to the price for that zone. Leave the third ID empty for two
 zones. Empty zone 1 and 2 IDs retain the original G12 balanced-source defaults.
-The existing two generation credit series still use balanced G12 sources.
+The first two generation credit series use balanced G12 sources. To calculate
+zone 3 generation credit, provide its generation statistic ID and credit rate.
+Its source is configured independently of zone 3 consumption.
+
+The configuration dialog groups import prices, generation credits,
+consumption sources, generation sources and import price histories into sections.
+Each section explains its fields. Generation credit is a separate positive
+statistic; its fixed rate applies to every date, and import price histories do
+not affect it. Home Assistant's standard configuration flow displays zone
+fields vertically within each section.
 
 Each zone optionally accepts a dated price history as a JSON object, for example
 `{"2023-01-01": 0.85, "2025-01-01": 1.10}`. Dates are inclusive and use

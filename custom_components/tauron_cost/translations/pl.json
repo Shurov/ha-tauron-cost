@@ -3,21 +3,51 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii. Wartość energii oddanej w strefie 3 wymaga identyfikatora jej statystyki.",
-        "data": {
-          "price_t1": "Zone 1 import price (PLN/kWh)",
-          "price_t2": "Zone 2 import price (PLN/kWh)",
-          "credit_t1": "Zone 1 generation credit (PLN/kWh)",
-          "credit_t2": "Zone 2 generation credit (PLN/kWh)",
-          "price_t3": "Zone 3 import price (PLN/kWh)",
-          "source_t1": "Zone 1 consumption statistic ID (optional)",
-          "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)",
-          "rates_t1": "Zone 1 dated price history (optional)",
-          "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)",
-          "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
-          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)"
+        "description": "Dopasuj strefy 1–3 do stref w zaimportowanych statystykach Tauron. Wszystkie stawki są w PLN/kWh; domyślne wartości z faktury są przykładowe — zastąp je własnymi. Zapisanie ustawień przelicza historię kosztów i wartości energii oddanej.",
+        "sections": {
+          "import_prices": {
+            "name": "Ceny energii pobranej (PLN/kWh)",
+            "description": "Koszt każdej kWh pobranej z sieci. Uwzględnij zmienne opłaty za energię i dystrybucję oraz podatki z faktury; stałe opłaty miesięczne nie są obliczane. Ceny obowiązują dla wszystkich dat, chyba że podasz poniżej historię cen energii pobranej. Strefa 3 jest używana tylko po podaniu identyfikatora statystyki zużycia.",
+            "data": {
+              "price_t1": "Strefa 1",
+              "price_t2": "Strefa 2",
+              "price_t3": "Strefa 3"
+            }
+          },
+          "generation_credits": {
+            "name": "Wartość energii oddanej (PLN/kWh)",
+            "description": "Wartość przypisana do każdej kWh w statystyce energii oddanej: kWh × stawka. Powstaje osobna, dodatnia statystyka rekompensaty dla panelu Energia; nie jest automatycznie odejmowana od kosztu poboru. Podaj stawkę odpowiednią dla swojego rozliczenia lub 0, jeśli nie przypisujesz wartości pieniężnej. Stawka jest stała dla wszystkich dat. Strefa 3 wymaga identyfikatora statystyki energii oddanej poniżej.",
+            "data": {
+              "credit_t1": "Strefa 1",
+              "credit_t2": "Strefa 2",
+              "credit_t3": "Strefa 3"
+            }
+          },
+          "consumption_sources": {
+            "name": "Statystyki energii pobranej",
+            "description": "Dokładne identyfikatory tauron_importer: dla energii pobranej z sieci, osobno dla każdej strefy taryfowej (nie suma wszystkich stref). Skopiuj je z Narzędzia deweloperskie → Statystyki. Puste pola stref 1 i 2 używają automatycznie wykrytych źródeł balanced_consumption_zone_1/2. Pusta strefa 3 wyłącza obliczanie jej kosztu poboru.",
+            "data": {
+              "source_t1": "Strefa 1",
+              "source_t2": "Strefa 2",
+              "source_t3": "Strefa 3"
+            }
+          },
+          "generation_sources": {
+            "name": "Statystyki energii oddanej",
+            "description": "Dokładny identyfikator tauron_importer: statystyki energii oddanej dla strefy 3. Użyj statystyki oddania do sieci, nie całkowitej produkcji fotowoltaiki. Puste pole wyłącza rekompensatę tej strefy. Strefy 1 i 2 używają automatycznie wykrytych statystyk zbilansowanej energii oddanej.",
+            "data": {
+              "generation_source_t3": "Strefa 3"
+            }
+          },
+          "price_history": {
+            "name": "Historia cen energii pobranej (opcjonalna)",
+            "description": "Osobny obiekt JSON dla każdej strefy, np. {\"2023-01-01\": 0.85, \"2025-01-01\": 1.10}. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
+            "data": {
+              "rates_t1": "Strefa 1",
+              "rates_t2": "Strefa 2",
+              "rates_t3": "Strefa 3"
+            }
+          }
         }
       }
     },
@@ -27,34 +57,64 @@
     },
     "error": {
       "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii. Wartość energii oddanej w strefie 3 wymaga identyfikatora jej statystyki.",
-        "data": {
-          "price_t1": "Zone 1 import price (PLN/kWh)",
-          "price_t2": "Zone 2 import price (PLN/kWh)",
-          "credit_t1": "Zone 1 generation credit (PLN/kWh)",
-          "credit_t2": "Zone 2 generation credit (PLN/kWh)",
-          "price_t3": "Zone 3 import price (PLN/kWh)",
-          "source_t1": "Zone 1 consumption statistic ID (optional)",
-          "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)",
-          "rates_t1": "Zone 1 dated price history (optional)",
-          "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)",
-          "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
-          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)"
+        "description": "Dopasuj strefy 1–3 do stref w zaimportowanych statystykach Tauron. Wszystkie stawki są w PLN/kWh; domyślne wartości z faktury są przykładowe — zastąp je własnymi. Zapisanie ustawień przelicza historię kosztów i wartości energii oddanej.",
+        "sections": {
+          "import_prices": {
+            "name": "Ceny energii pobranej (PLN/kWh)",
+            "description": "Koszt każdej kWh pobranej z sieci. Uwzględnij zmienne opłaty za energię i dystrybucję oraz podatki z faktury; stałe opłaty miesięczne nie są obliczane. Ceny obowiązują dla wszystkich dat, chyba że podasz poniżej historię cen energii pobranej. Strefa 3 jest używana tylko po podaniu identyfikatora statystyki zużycia.",
+            "data": {
+              "price_t1": "Strefa 1",
+              "price_t2": "Strefa 2",
+              "price_t3": "Strefa 3"
+            }
+          },
+          "generation_credits": {
+            "name": "Wartość energii oddanej (PLN/kWh)",
+            "description": "Wartość przypisana do każdej kWh w statystyce energii oddanej: kWh × stawka. Powstaje osobna, dodatnia statystyka rekompensaty dla panelu Energia; nie jest automatycznie odejmowana od kosztu poboru. Podaj stawkę odpowiednią dla swojego rozliczenia lub 0, jeśli nie przypisujesz wartości pieniężnej. Stawka jest stała dla wszystkich dat. Strefa 3 wymaga identyfikatora statystyki energii oddanej poniżej.",
+            "data": {
+              "credit_t1": "Strefa 1",
+              "credit_t2": "Strefa 2",
+              "credit_t3": "Strefa 3"
+            }
+          },
+          "consumption_sources": {
+            "name": "Statystyki energii pobranej",
+            "description": "Dokładne identyfikatory tauron_importer: dla energii pobranej z sieci, osobno dla każdej strefy taryfowej (nie suma wszystkich stref). Skopiuj je z Narzędzia deweloperskie → Statystyki. Puste pola stref 1 i 2 używają automatycznie wykrytych źródeł balanced_consumption_zone_1/2. Pusta strefa 3 wyłącza obliczanie jej kosztu poboru.",
+            "data": {
+              "source_t1": "Strefa 1",
+              "source_t2": "Strefa 2",
+              "source_t3": "Strefa 3"
+            }
+          },
+          "generation_sources": {
+            "name": "Statystyki energii oddanej",
+            "description": "Dokładny identyfikator tauron_importer: statystyki energii oddanej dla strefy 3. Użyj statystyki oddania do sieci, nie całkowitej produkcji fotowoltaiki. Puste pole wyłącza rekompensatę tej strefy. Strefy 1 i 2 używają automatycznie wykrytych statystyk zbilansowanej energii oddanej.",
+            "data": {
+              "generation_source_t3": "Strefa 3"
+            }
+          },
+          "price_history": {
+            "name": "Historia cen energii pobranej (opcjonalna)",
+            "description": "Osobny obiekt JSON dla każdej strefy, np. {\"2023-01-01\": 0.85, \"2025-01-01\": 1.10}. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
+            "data": {
+              "rates_t1": "Strefa 1",
+              "rates_t2": "Strefa 2",
+              "rates_t3": "Strefa 3"
+            }
+          }
         }
       }
     },
     "error": {
       "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:."
     }
   },
   "services": {
