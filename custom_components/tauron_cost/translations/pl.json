@@ -43,7 +43,7 @@
           },
           "price_history": {
             "name": "Historia cen energii pobranej (opcjonalna)",
-            "description": "Osobny obiekt JSON dla każdej strefy, np. {\"2023-01-01\": 0.85, \"2025-01-01\": 1.10}. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
+            "description": "Osobny obiekt JSON dla każdej strefy, przypisujący ceny do dat, np. 2023-01-01 do 0.85. Pełny przykład formatu znajdziesz w dokumentacji. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
             "data": {
               "rates_t1": "Strefa 1",
               "rates_t2": "Strefa 2",
@@ -107,7 +107,7 @@
           },
           "price_history": {
             "name": "Historia cen energii pobranej (opcjonalna)",
-            "description": "Osobny obiekt JSON dla każdej strefy, np. {\"2023-01-01\": 0.85, \"2025-01-01\": 1.10}. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
+            "description": "Osobny obiekt JSON dla każdej strefy, przypisujący ceny do dat, np. 2023-01-01 do 0.85. Pełny przykład formatu znajdziesz w dokumentacji. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
             "data": {
               "rates_t1": "Strefa 1",
               "rates_t2": "Strefa 2",

@@ -43,7 +43,7 @@
           },
           "price_history": {
             "name": "Import price history (optional)",
-            "description": "One JSON object per zone, for example {\"2023-01-01\": 0.85, \"2025-01-01\": 1.10}. Each price applies from that date, inclusive, in Home Assistant’s local time zone until the next entry. The first date must cover the earliest imported hour. Keep earlier entries when adding a new price. Blank history uses the import price above for every historical hour. These histories do not affect generation credits.",
+            "description": "One JSON object per zone mapping dates to prices, for example 2023-01-01 to 0.85. See the documentation for a complete format example. Each price applies from that date, inclusive, in Home Assistant’s local time zone until the next entry. The first date must cover the earliest imported hour. Keep earlier entries when adding a new price. Blank history uses the import price above for every historical hour. These histories do not affect generation credits.",
             "data": {
               "rates_t1": "Zone 1",
               "rates_t2": "Zone 2",
@@ -107,7 +107,7 @@
           },
           "price_history": {
             "name": "Import price history (optional)",
-            "description": "One JSON object per zone, for example {\"2023-01-01\": 0.85, \"2025-01-01\": 1.10}. Each price applies from that date, inclusive, in Home Assistant’s local time zone until the next entry. The first date must cover the earliest imported hour. Keep earlier entries when adding a new price. Blank history uses the import price above for every historical hour. These histories do not affect generation credits.",
+            "description": "One JSON object per zone mapping dates to prices, for example 2023-01-01 to 0.85. See the documentation for a complete format example. Each price applies from that date, inclusive, in Home Assistant’s local time zone until the next entry. The first date must cover the earliest imported hour. Keep earlier entries when adding a new price. Blank history uses the import price above for every historical hour. These histories do not affect generation credits.",
             "data": {
               "rates_t1": "Zone 1",
               "rates_t2": "Zone 2",
