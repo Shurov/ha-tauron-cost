@@ -3,20 +3,44 @@
     "step": {
       "user": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption and generation statistic IDs. Blank zones 1 and 2 use the legacy balanced sources; a blank zone 3 source disables that statistic. Check that each statistic matches the intended zone and energy direction.",
-        "data": {
-          "price_t1": "Zone 1 import price (PLN/kWh)",
-          "price_t2": "Zone 2 import price (PLN/kWh)",
-          "credit_t1": "Zone 1 generation credit (PLN/kWh)",
-          "credit_t2": "Zone 2 generation credit (PLN/kWh)",
-          "price_t3": "Zone 3 import price (PLN/kWh)",
-          "source_t1": "Zone 1 consumption statistic ID (optional)",
-          "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)",
-          "credit_t3": "Zone 3 generation credit (PLN/kWh)",
-          "generation_source_t3": "Zone 3 generation statistic ID (optional)",
-          "generation_source_t1": "Zone 1 generation statistic ID (optional)",
-          "generation_source_t2": "Zone 2 generation statistic ID (optional)"
+        "description": "Match Zones 1–3 to the zones in your imported Tauron statistics. All rates are in PLN/kWh; invoice defaults are examples, so replace them with your own rates. Saving rebuilds historical cost and credit statistics.",
+        "sections": {
+          "import_prices": {
+            "name": "Electricity import prices (PLN/kWh)",
+            "description": "Cost of each kWh taken from the grid. Include variable charges and taxes; fixed monthly fees are not calculated. Zone 3 requires a consumption statistic ID.",
+            "data": {
+              "price_t1": "Zone 1",
+              "price_t2": "Zone 2",
+              "price_t3": "Zone 3"
+            }
+          },
+          "generation_credits": {
+            "name": "Generation credits (PLN/kWh)",
+            "description": "Value assigned to each kWh in the generation statistic: generation kWh × credit rate. This creates a separate positive credit statistic for Energy dashboard compensation; it is not automatically subtracted from import cost. Use the rate appropriate to your settlement, or 0 if no monetary credit applies. Credits use a constant rate for all dates. Zone 3 requires a generation statistic ID below.",
+            "data": {
+              "credit_t1": "Zone 1",
+              "credit_t2": "Zone 2",
+              "credit_t3": "Zone 3"
+            }
+          },
+          "consumption_sources": {
+            "name": "Consumption statistics",
+            "description": "Exact tauron_importer: statistic IDs for electricity taken from the grid, one per tariff zone (not the overall total). Copy them from Developer Tools → Statistics. Blank Zones 1 and 2 use the automatically detected balanced_consumption_zone_1/2 sources. Blank Zone 3 disables its import cost.",
+            "data": {
+              "source_t1": "Zone 1",
+              "source_t2": "Zone 2",
+              "source_t3": "Zone 3"
+            }
+          },
+          "generation_sources": {
+            "name": "Generation statistics",
+            "description": "Exact tauron_importer: IDs for electricity supplied to the grid in each zone. Check the zone and energy direction. Blank zones 1 and 2 use the automatically detected balanced sources; blank zone 3 disables its credit.",
+            "data": {
+              "generation_source_t1": "Zone 1",
+              "generation_source_t2": "Zone 2",
+              "generation_source_t3": "Zone 3"
+            }
+          }
         }
       }
     },
@@ -25,7 +49,7 @@
       "already_configured": "Tauron Cost is already configured."
     },
     "error": {
-      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "invalid_source": "Enter an exact statistic ID starting with tauron_importer:.",
       "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }
   },
@@ -33,25 +57,49 @@
     "step": {
       "init": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption and generation statistic IDs. Blank zones 1 and 2 use the legacy balanced sources; a blank zone 3 source disables that statistic. Check that each statistic matches the intended zone and energy direction.",
-        "data": {
-          "price_t1": "Zone 1 import price (PLN/kWh)",
-          "price_t2": "Zone 2 import price (PLN/kWh)",
-          "credit_t1": "Zone 1 generation credit (PLN/kWh)",
-          "credit_t2": "Zone 2 generation credit (PLN/kWh)",
-          "price_t3": "Zone 3 import price (PLN/kWh)",
-          "source_t1": "Zone 1 consumption statistic ID (optional)",
-          "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)",
-          "credit_t3": "Zone 3 generation credit (PLN/kWh)",
-          "generation_source_t3": "Zone 3 generation statistic ID (optional)",
-          "generation_source_t1": "Zone 1 generation statistic ID (optional)",
-          "generation_source_t2": "Zone 2 generation statistic ID (optional)"
+        "description": "Match Zones 1–3 to the zones in your imported Tauron statistics. All rates are in PLN/kWh; invoice defaults are examples, so replace them with your own rates. Saving rebuilds historical cost and credit statistics.",
+        "sections": {
+          "import_prices": {
+            "name": "Electricity import prices (PLN/kWh)",
+            "description": "Cost of each kWh taken from the grid. Include variable charges and taxes; fixed monthly fees are not calculated. Zone 3 requires a consumption statistic ID.",
+            "data": {
+              "price_t1": "Zone 1",
+              "price_t2": "Zone 2",
+              "price_t3": "Zone 3"
+            }
+          },
+          "generation_credits": {
+            "name": "Generation credits (PLN/kWh)",
+            "description": "Value assigned to each kWh in the generation statistic: generation kWh × credit rate. This creates a separate positive credit statistic for Energy dashboard compensation; it is not automatically subtracted from import cost. Use the rate appropriate to your settlement, or 0 if no monetary credit applies. Credits use a constant rate for all dates. Zone 3 requires a generation statistic ID below.",
+            "data": {
+              "credit_t1": "Zone 1",
+              "credit_t2": "Zone 2",
+              "credit_t3": "Zone 3"
+            }
+          },
+          "consumption_sources": {
+            "name": "Consumption statistics",
+            "description": "Exact tauron_importer: statistic IDs for electricity taken from the grid, one per tariff zone (not the overall total). Copy them from Developer Tools → Statistics. Blank Zones 1 and 2 use the automatically detected balanced_consumption_zone_1/2 sources. Blank Zone 3 disables its import cost.",
+            "data": {
+              "source_t1": "Zone 1",
+              "source_t2": "Zone 2",
+              "source_t3": "Zone 3"
+            }
+          },
+          "generation_sources": {
+            "name": "Generation statistics",
+            "description": "Exact tauron_importer: IDs for electricity supplied to the grid in each zone. Check the zone and energy direction. Blank zones 1 and 2 use the automatically detected balanced sources; blank zone 3 disables its credit.",
+            "data": {
+              "generation_source_t1": "Zone 1",
+              "generation_source_t2": "Zone 2",
+              "generation_source_t3": "Zone 3"
+            }
+          }
         }
       }
     },
     "error": {
-      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "invalid_source": "Enter an exact statistic ID starting with tauron_importer:.",
       "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }
   },
