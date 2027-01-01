@@ -1,6 +1,6 @@
 # Tauron Cost (zone pricing) — Home Assistant
 
-## Configurable zones (development version)
+## Configurable zones and dated prices (development version)
 
 The three consumption inputs can be mapped to exact `tauron_importer:` statistic
 IDs. For G13 enter the three **consumption** zone IDs, not the overall total;
@@ -8,9 +8,13 @@ match each ID to the price for that zone. Leave the third ID empty for two
 zones. Empty zone 1 and 2 IDs retain the original G12 balanced-source defaults.
 The existing two generation credit series still use balanced G12 sources.
 
-Each zone's configured price is applied to **all** historical hours; changing
-a price rebuilds the history using that price. Enter all applicable variable
-charges and taxes to get a useful bill estimate.
+Each zone optionally accepts a dated price history as a JSON object, for example
+`{"2023-01-01": 0.85, "2025-01-01": 1.10}`. Dates are inclusive and use
+Home Assistant's local time zone. The earliest date must cover the earliest
+imported hour. To change a price, retain the earlier entries and add a new date;
+changing configuration rebuilds the cost history. If the history is blank,
+the single configured price is applied to **all** historical hours. Enter all
+applicable variable charges and taxes to get a useful bill estimate.
 
 This development version has not yet been validated against a live HA instance.
 Back up Home Assistant before trying it. Corrections to already imported source

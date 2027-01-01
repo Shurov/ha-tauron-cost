@@ -27,12 +27,16 @@ from .const import (
     CONF_SOURCE_T1,
     CONF_SOURCE_T2,
     CONF_SOURCE_T3,
+    CONF_RATES_T1,
+    CONF_RATES_T2,
+    CONF_RATES_T3,
     DEFAULT_CREDIT_T1,
     DEFAULT_CREDIT_T2,
     DEFAULT_PRICE_T1,
     DEFAULT_PRICE_T2,
     DOMAIN,
 )
+from .rates import parse_rates
 
 PRICE_FIELDS = (
     (CONF_PRICE_T1, DEFAULT_PRICE_T1),
@@ -53,10 +57,17 @@ def _price_schema(current: dict[str, Any]) -> vol.Schema:
     fields[vol.Optional(CONF_PRICE_T3, default=current.get(CONF_PRICE_T3, 0.0))] = price
     for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
         fields[vol.Optional(key, default=current.get(key, ""))] = TextSelector()
+    for key in (CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3):
+        fields[vol.Optional(key, default=current.get(key, ""))] = TextSelector()
     return vol.Schema(fields)
 
 
 def _validate(user_input: dict[str, Any]) -> dict[str, str]:
+    try:
+        for key in (CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3):
+            parse_rates(user_input.get(key) or "")
+    except (ValueError, TypeError):
+        return {"base": "invalid_rates"}
     for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
         value = user_input.get(key) or ""
         if value and not value.strip().startswith("tauron_importer:"):

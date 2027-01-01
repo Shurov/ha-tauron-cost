@@ -9,8 +9,9 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, SERIES, SERVICE_RECALCULATE, CONF_PRICE_T3, CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3
-from .statistics import async_detect_prefix, async_update_all
+from .const import DOMAIN, SERIES, SERVICE_RECALCULATE, CONF_PRICE_T3, CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3, CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3
+from .statistics import async_detect_prefix, async_update_all, configured_series, _importer_changes
+from .rates import parse_rates, price_on
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,6 +28,8 @@ def _prices(entry: TauronCostEntry) -> dict[str, float]:
             prices[key] = float(entry.options[key])
     prices[CONF_PRICE_T3] = float(entry.options.get(CONF_PRICE_T3, 0))
     for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3):
+        prices[key] = (entry.options.get(key) or "").strip()
+    for key in (CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3):
         prices[key] = (entry.options.get(key) or "").strip()
     return prices
 
@@ -65,6 +68,19 @@ async def _async_options_updated(hass: HomeAssistant, entry: TauronCostEntry) ->
     from homeassistant.components.recorder.statistics import clear_statistics
 
     instance = get_instance(hass)
+    from homeassistant.util import dt as dt_util
+    options = _prices(entry)
+    rate_keys = {"price_t1": CONF_RATES_T1, "price_t2": CONF_RATES_T2, "price_t3": CONF_RATES_T3}
+    # Never clear existing costs if a configured history fails to cover source data.
+    for series, source in configured_series(options):
+        rate_key = rate_keys.get(series.price_option)
+        rates = parse_rates(options.get(rate_key, "")) if rate_key else []
+        if not rates:
+            continue
+        source_id = source or f"{entry.runtime_data}{series.importer_suffix}"
+        changes = await _importer_changes(hass, source_id, dt_util.utc_from_timestamp(0))
+        for start, _ in changes:
+            price_on(rates, dt_util.as_local(start).date(), 0)
     ids = [f"{DOMAIN}:{s.cost_key}" for s in SERIES] + [f"{DOMAIN}:cost_zone_3"]
     await instance.async_add_executor_job(clear_statistics, instance, ids)
     await async_update_all(hass, entry.runtime_data, _prices(entry))
