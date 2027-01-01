@@ -30,6 +30,8 @@ from .const import (
     CONF_SOURCE_T2,
     CONF_SOURCE_T3,
     CONF_PRICE_T3,
+    CONF_CREDIT_T3,
+    CONF_GENERATION_SOURCE_T3,
     CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3,
 )
 from .rates import parse_rates, price_on
@@ -135,6 +137,9 @@ def configured_series(options: dict) -> list[tuple[CostSeries, str | None]]:
     if options.get(CONF_SOURCE_T3):
         result.append((CostSeries("cost_zone_3", "", CONF_PRICE_T3, 0.0,
                                   "Tauron koszt T3"), options[CONF_SOURCE_T3]))
+    if source := (options.get(CONF_GENERATION_SOURCE_T3) or "").strip():
+        result.append((CostSeries("credit_zone_3", "", CONF_CREDIT_T3, 0.0,
+                                  "Tauron opust T3"), source))
     return result
 
 

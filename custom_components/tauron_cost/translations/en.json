@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption statistic IDs. Blank T1 and T2 use the legacy balanced sources, and blank T3 disables that zone. A rate history is a JSON object mapping local dates to PLN/kWh prices. Without a history, the current price applies to all dates. Changes rebuild history.",
+        "description": "Enter exact imported consumption statistic IDs. Blank T1 and T2 use the legacy balanced sources, and blank T3 disables that zone. A rate history is a JSON object mapping local dates to PLN/kWh prices. Without a history, the current price applies to all dates. Changes rebuild history. Zone 3 generation credit requires its generation statistic ID.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -15,7 +15,9 @@
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "rates_t1": "Zone 1 dated price history (optional)",
           "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)"
+          "rates_t3": "Zone 3 dated price history (optional)",
+          "credit_t3": "Zone 3 generation credit (PLN/kWh)",
+          "generation_source_t3": "Zone 3 generation statistic ID (optional)"
         }
       }
     },
@@ -32,7 +34,7 @@
     "step": {
       "init": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption statistic IDs. Blank T1 and T2 use the legacy balanced sources, and blank T3 disables that zone. A rate history is a JSON object mapping local dates to PLN/kWh prices. Without a history, the current price applies to all dates. Changes rebuild history.",
+        "description": "Enter exact imported consumption statistic IDs. Blank T1 and T2 use the legacy balanced sources, and blank T3 disables that zone. A rate history is a JSON object mapping local dates to PLN/kWh prices. Without a history, the current price applies to all dates. Changes rebuild history. Zone 3 generation credit requires its generation statistic ID.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -44,7 +46,9 @@
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "rates_t1": "Zone 1 dated price history (optional)",
           "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)"
+          "rates_t3": "Zone 3 dated price history (optional)",
+          "credit_t3": "Zone 3 generation credit (PLN/kWh)",
+          "generation_source_t3": "Zone 3 generation statistic ID (optional)"
         }
       }
     },

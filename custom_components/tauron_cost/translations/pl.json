@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii. Wartość energii oddanej w strefie 3 wymaga identyfikatora jej statystyki.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -15,7 +15,9 @@
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "rates_t1": "Zone 1 dated price history (optional)",
           "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)"
+          "rates_t3": "Zone 3 dated price history (optional)",
+          "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
+          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)"
         }
       }
     },
@@ -32,7 +34,7 @@
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii. Wartość energii oddanej w strefie 3 wymaga identyfikatora jej statystyki.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -44,7 +46,9 @@
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "rates_t1": "Zone 1 dated price history (optional)",
           "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)"
+          "rates_t3": "Zone 3 dated price history (optional)",
+          "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
+          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)"
         }
       }
     },

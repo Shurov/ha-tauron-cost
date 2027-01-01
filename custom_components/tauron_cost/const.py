@@ -25,6 +25,8 @@ CONF_RATES_T2 = "rates_t2"
 CONF_RATES_T3 = "rates_t3"
 CONF_CREDIT_T1 = "credit_t1"
 CONF_CREDIT_T2 = "credit_t2"
+CONF_CREDIT_T3 = "credit_t3"
+CONF_GENERATION_SOURCE_T3 = "generation_source_t3"
 CURRENCY = "PLN"
 
 # Defaults from Dawid's invoice (brutto). Editable in the options flow.
