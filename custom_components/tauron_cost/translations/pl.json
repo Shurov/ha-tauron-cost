@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. A rate history is a JSON object of effective local dates and PLN/kWh prices, e.g. {\"2024-01-01\":1.2,\"2025-01-01\":1.3}. Without a history, the current price applies to all dates. Changes rebuild history.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -24,7 +24,7 @@
       "already_configured": "Tauron Cost jest już skonfigurowany."
     },
     "error": {
-      "invalid_rates": "Use a JSON object of ISO dates to non-negative prices, e.g. {\"2025-01-01\":1.23}.",
+      "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
       "invalid_source": "Enter an exact tauron_importer: statistic ID."
     }
   },
@@ -32,7 +32,7 @@
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. A rate history is a JSON object of effective local dates and PLN/kWh prices, e.g. {\"2024-01-01\":1.2,\"2025-01-01\":1.3}. Without a history, the current price applies to all dates. Changes rebuild history.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -49,7 +49,7 @@
       }
     },
     "error": {
-      "invalid_rates": "Use a JSON object of ISO dates to non-negative prices, e.g. {\"2025-01-01\":1.23}.",
+      "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
       "invalid_source": "Enter an exact tauron_importer: statistic ID."
     }
   },

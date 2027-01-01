@@ -1,13 +1,13 @@
 {
   "domain": "tauron_cost",
   "name": "Tauron Cost (zone pricing)",
-  "codeowners": ["@davo22"],
+  "codeowners": ["@davo22", "@Shurov"],
   "config_flow": true,
   "dependencies": ["recorder"],
-  "documentation": "https://github.com/davo22/ha-tauron-cost",
-  "issue_tracker": "https://github.com/davo22/ha-tauron-cost/issues",
+  "documentation": "https://github.com/Shurov/ha-tauron-cost",
   "integration_type": "helper",
   "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Shurov/ha-tauron-cost/issues",
   "requirements": [],
   "version": "1.0.7.1"
 }
