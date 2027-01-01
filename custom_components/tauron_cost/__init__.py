@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, SERIES, SERVICE_RECALCULATE, CONF_PRICE_T3, CONF_CREDIT_T3, CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3, CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3
+from .const import DOMAIN, SERIES, SERVICE_RECALCULATE, CONF_PRICE_T3, CONF_CREDIT_T3, CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3, CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3, CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3
 from .statistics import async_detect_prefix, async_update_all, async_rebuild_all
 
 _LOGGER = logging.getLogger(__name__)
@@ -26,6 +26,8 @@ def _prices(entry: TauronCostEntry) -> dict[str, float]:
         if key in entry.options:
             prices[key] = float(entry.options[key])
     for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3, CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3):
+        prices[key] = (entry.options.get(key) or "").strip()
+    for key in (CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3):
         prices[key] = (entry.options.get(key) or "").strip()
     return prices
 

@@ -7,7 +7,7 @@
         "sections": {
           "import_prices": {
             "name": "Ceny energii pobranej (PLN/kWh)",
-            "description": "Koszt każdej kWh pobranej z sieci. Uwzględnij zmienne opłaty i podatki; stałe opłaty miesięczne nie są obliczane. Strefa 3 wymaga identyfikatora statystyki zużycia.",
+            "description": "Koszt każdej kWh pobranej z sieci. Uwzględnij zmienne opłaty za energię i dystrybucję oraz podatki z faktury; stałe opłaty miesięczne nie są obliczane. Ceny obowiązują dla wszystkich dat, chyba że podasz poniżej historię cen energii pobranej. Strefa 3 jest używana tylko po podaniu identyfikatora statystyki zużycia.",
             "data": {
               "price_t1": "Strefa 1",
               "price_t2": "Strefa 2",
@@ -40,6 +40,15 @@
               "generation_source_t2": "Strefa 2",
               "generation_source_t3": "Strefa 3"
             }
+          },
+          "price_history": {
+            "name": "Historia cen energii pobranej (opcjonalna)",
+            "description": "Osobny obiekt JSON dla każdej strefy, przypisujący ceny do dat, np. 2023-01-01 do 0.85. Pełny przykład formatu znajdziesz w dokumentacji. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
+            "data": {
+              "rates_t1": "Strefa 1",
+              "rates_t2": "Strefa 2",
+              "rates_t3": "Strefa 3"
+            }
           }
         }
       }
@@ -49,6 +58,7 @@
       "already_configured": "Tauron Cost jest już skonfigurowany."
     },
     "error": {
+      "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
       "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:.",
       "source_not_found": "Nie znaleziono jednej lub więcej podanych statystyk. Zaimportuj dane Tauron AMIplus i sprawdź identyfikatory."
     }
@@ -61,7 +71,7 @@
         "sections": {
           "import_prices": {
             "name": "Ceny energii pobranej (PLN/kWh)",
-            "description": "Koszt każdej kWh pobranej z sieci. Uwzględnij zmienne opłaty i podatki; stałe opłaty miesięczne nie są obliczane. Strefa 3 wymaga identyfikatora statystyki zużycia.",
+            "description": "Koszt każdej kWh pobranej z sieci. Uwzględnij zmienne opłaty za energię i dystrybucję oraz podatki z faktury; stałe opłaty miesięczne nie są obliczane. Ceny obowiązują dla wszystkich dat, chyba że podasz poniżej historię cen energii pobranej. Strefa 3 jest używana tylko po podaniu identyfikatora statystyki zużycia.",
             "data": {
               "price_t1": "Strefa 1",
               "price_t2": "Strefa 2",
@@ -94,11 +104,21 @@
               "generation_source_t2": "Strefa 2",
               "generation_source_t3": "Strefa 3"
             }
+          },
+          "price_history": {
+            "name": "Historia cen energii pobranej (opcjonalna)",
+            "description": "Osobny obiekt JSON dla każdej strefy, przypisujący ceny do dat, np. 2023-01-01 do 0.85. Pełny przykład formatu znajdziesz w dokumentacji. Cena obowiązuje od podanej daty włącznie, w lokalnej strefie czasowej Home Assistant, do kolejnego wpisu. Pierwsza data musi obejmować najwcześniejszą zaimportowaną godzinę. Dodając nową cenę, zachowaj wcześniejsze wpisy. Pusta historia oznacza użycie powyższej ceny poboru dla całej historii. Te historie nie wpływają na wartość energii oddanej.",
+            "data": {
+              "rates_t1": "Strefa 1",
+              "rates_t2": "Strefa 2",
+              "rates_t3": "Strefa 3"
+            }
           }
         }
       }
     },
     "error": {
+      "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
       "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:.",
       "source_not_found": "Nie znaleziono jednej lub więcej podanych statystyk. Zaimportuj dane Tauron AMIplus i sprawdź identyfikatory."
     }

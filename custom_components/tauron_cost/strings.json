@@ -7,7 +7,7 @@
         "sections": {
           "import_prices": {
             "name": "Electricity import prices (PLN/kWh)",
-            "description": "Cost of each kWh taken from the grid. Include variable charges and taxes; fixed monthly fees are not calculated. Zone 3 requires a consumption statistic ID.",
+            "description": "Cost of each kWh taken from the grid. Include the variable energy and distribution charges and applicable taxes from your invoice; fixed monthly fees are not calculated. These prices apply to all dates unless you provide an import price history below. Zone 3 is used only when its consumption statistic ID is set.",
             "data": {
               "price_t1": "Zone 1",
               "price_t2": "Zone 2",
@@ -40,6 +40,15 @@
               "generation_source_t2": "Zone 2",
               "generation_source_t3": "Zone 3"
             }
+          },
+          "price_history": {
+            "name": "Import price history (optional)",
+            "description": "One JSON object per zone mapping dates to prices, for example 2023-01-01 to 0.85. See the documentation for a complete format example. Each price applies from that date, inclusive, in Home Assistant’s local time zone until the next entry. The first date must cover the earliest imported hour. Keep earlier entries when adding a new price. Blank history uses the import price above for every historical hour. These histories do not affect generation credits.",
+            "data": {
+              "rates_t1": "Zone 1",
+              "rates_t2": "Zone 2",
+              "rates_t3": "Zone 3"
+            }
           }
         }
       }
@@ -49,6 +58,7 @@
       "already_configured": "Tauron Cost is already configured."
     },
     "error": {
+      "invalid_rates": "Use a JSON object mapping dates in YYYY-MM-DD format to non-negative prices.",
       "invalid_source": "Enter an exact statistic ID starting with tauron_importer:.",
       "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }
@@ -61,7 +71,7 @@
         "sections": {
           "import_prices": {
             "name": "Electricity import prices (PLN/kWh)",
-            "description": "Cost of each kWh taken from the grid. Include variable charges and taxes; fixed monthly fees are not calculated. Zone 3 requires a consumption statistic ID.",
+            "description": "Cost of each kWh taken from the grid. Include the variable energy and distribution charges and applicable taxes from your invoice; fixed monthly fees are not calculated. These prices apply to all dates unless you provide an import price history below. Zone 3 is used only when its consumption statistic ID is set.",
             "data": {
               "price_t1": "Zone 1",
               "price_t2": "Zone 2",
@@ -94,11 +104,21 @@
               "generation_source_t2": "Zone 2",
               "generation_source_t3": "Zone 3"
             }
+          },
+          "price_history": {
+            "name": "Import price history (optional)",
+            "description": "One JSON object per zone mapping dates to prices, for example 2023-01-01 to 0.85. See the documentation for a complete format example. Each price applies from that date, inclusive, in Home Assistant’s local time zone until the next entry. The first date must cover the earliest imported hour. Keep earlier entries when adding a new price. Blank history uses the import price above for every historical hour. These histories do not affect generation credits.",
+            "data": {
+              "rates_t1": "Zone 1",
+              "rates_t2": "Zone 2",
+              "rates_t3": "Zone 3"
+            }
           }
         }
       }
     },
     "error": {
+      "invalid_rates": "Use a JSON object mapping dates in YYYY-MM-DD format to non-negative prices.",
       "invalid_source": "Enter an exact statistic ID starting with tauron_importer:.",
       "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }

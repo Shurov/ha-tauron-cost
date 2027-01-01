@@ -39,17 +39,22 @@ from .const import (
     CONF_SOURCE_T1,
     CONF_SOURCE_T2,
     CONF_SOURCE_T3,
+    CONF_RATES_T1,
+    CONF_RATES_T2,
+    CONF_RATES_T3,
     DEFAULT_CREDIT_T1,
     DEFAULT_CREDIT_T2,
     DEFAULT_PRICE_T1,
     DEFAULT_PRICE_T2,
     DOMAIN,
 )
+from .rates import parse_rates
 
 SOURCE_FIELDS = (
     CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3,
     CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3,
 )
+RATE_FIELDS = (CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3)
 
 # Sections are only a presentation detail; keep existing flat options on disk.
 FORM_SECTIONS = {
@@ -59,6 +64,7 @@ FORM_SECTIONS = {
     "generation_sources": (
         CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3,
     ),
+    "price_history": RATE_FIELDS,
 }
 
 
@@ -93,15 +99,22 @@ def _price_schema(current: dict[str, Any]) -> vol.Schema:
             else:
                 # Suggested values allow clearing a previously configured source/history.
                 marker = vol.Optional(key, description={"suggested_value": current.get(key, "")})
-                section_fields[marker] = TextSelector()
+                section_fields[marker] = TextSelector(
+                    TextSelectorConfig(multiline=key in RATE_FIELDS)
+                )
         fields[vol.Required(name, default=dict)] = section(
             vol.Schema(section_fields),
-            {"collapsed": name == "generation_sources"},
+            {"collapsed": name in ("generation_sources", "price_history")},
         )
     return vol.Schema(fields)
 
 
 def _validate(user_input: dict[str, Any]) -> dict[str, str]:
+    try:
+        for key in RATE_FIELDS:
+            parse_rates(user_input.get(key) or "")
+    except (ValueError, TypeError):
+        return {"base": "invalid_rates"}
     for key in SOURCE_FIELDS:
         value = user_input.get(key) or ""
         if value and not value.strip().startswith("tauron_importer:"):
