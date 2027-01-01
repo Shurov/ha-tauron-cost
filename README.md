@@ -42,3 +42,13 @@ Change prices anytime via **Configure** — the cost history is rebuilt. The
 - Only reads statistics and writes derived ones; it never touches your meter or
   the Tauron account.
 - Not affiliated with Tauron or the Tauron AMIplus integration.
+
+## Fork CI and releases
+
+CI checks the integration against the minimum supported and latest Home Assistant
+versions, Hassfest, HACS and package metadata. When tests are present, CI runs
+them before the compatibility checks.
+
+To publish a fork release, update the manifest version on main and run the
+**Publish HACS release** workflow with the same version. The fourth version
+component identifies a fork release; use a prerelease for unverified builds.
