@@ -44,14 +44,15 @@ hand, never gets extended, so after a few days the Energy dashboard stops showin
 electricity cost. This integration computes `consumption × zone price` hourly and
 appends it to `tauron_cost:*` statistics on a timer, so the cost never freezes.
 
-It is zone-aware for **G12** (two tariff zones): separate import prices for day
-(T1) and night (T2), plus the net-metering credit value (opust) per zone.
+It supports **G12** (two tariff zones) and **G13** (three zones) with separate
+import prices and generation credit rates for each configured zone.
 
 ## Requirements
 
 - Home Assistant 2025.8.0+
 - The **Tauron AMIplus** integration set up and having imported zone statistics
-  (`balanced_consumption_zone_1/2`, `balanced_generation_zone_1/2`).
+  (the legacy balanced zone 1/2 sources or explicit consumption zone IDs).
+  Zone 3 generation credit also requires an explicit generation statistic ID.
 
 ## Setup
 
@@ -60,12 +61,14 @@ It is zone-aware for **G12** (two tariff zones): separate import prices for day
    download it, and restart Home Assistant. For a prerelease, use **Redownload**
    in HACS and select its version explicitly if it is not offered by default.
 2. Settings → Devices & Services → Add Integration → **Tauron Cost**.
-   The Tauron importer is detected automatically; enter your four PLN/kWh prices
-   (defaults are placeholders — use your own from the invoice).
+   Enter the PLN/kWh import prices and generation credit rates for your zones
+   (defaults are placeholders — use your own from the invoice). For G13, provide
+   the three consumption statistic IDs and, if applicable, the zone 3 generation ID.
 
-The cost statistics (`tauron_cost:cost_zone_1/2`, `credit_zone_1/2`) are then
-updated every few hours. Wire them in the Energy dashboard as the grid source's
-cost / compensation.
+The cost and credit statistics (`tauron_cost:cost_zone_1/2/3` and
+`tauron_cost:credit_zone_1/2/3`) are updated every few hours. Zone 3 statistics
+are created only when their respective source IDs are configured. Wire them in
+the Energy dashboard as the grid source's cost / compensation.
 
 Change prices anytime via **Configure** — the cost history is rebuilt. The
 `tauron_cost.recalculate` service forces an immediate catch-up.
