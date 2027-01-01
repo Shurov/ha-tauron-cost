@@ -24,10 +24,14 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
 )
 
+from .statistics import async_source_ids
+
 from .const import (
     CONF_CREDIT_T1,
     CONF_CREDIT_T2,
     CONF_CREDIT_T3,
+    CONF_GENERATION_SOURCE_T1,
+    CONF_GENERATION_SOURCE_T2,
     CONF_GENERATION_SOURCE_T3,
     CONF_PRICE_T1,
     CONF_PRICE_T2,
@@ -48,7 +52,7 @@ from .rates import parse_rates
 
 SOURCE_FIELDS = (
     CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3,
-    CONF_GENERATION_SOURCE_T3,
+    CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3,
 )
 RATE_FIELDS = (CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3)
 
@@ -58,7 +62,7 @@ FORM_SECTIONS = {
     "generation_credits": (CONF_CREDIT_T1, CONF_CREDIT_T2, CONF_CREDIT_T3),
     "consumption_sources": (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3),
     "generation_sources": (
-        CONF_GENERATION_SOURCE_T3,
+        CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3,
     ),
     "price_history": RATE_FIELDS,
 }
@@ -135,6 +139,11 @@ class TauronCostConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             user_input = _flatten_input(user_input)
             errors = _validate(user_input)
+            if not errors:
+                ids = await async_source_ids(self.hass)
+                if any(value.strip() not in ids for key in SOURCE_FIELDS
+                       if (value := user_input.get(key) or "").strip()):
+                    errors = {"base": "source_not_found"}
             if errors:
                 return self.async_show_form(step_id="user", data_schema=_price_schema(user_input), errors=errors)
             await self.async_set_unique_id(DOMAIN)
@@ -153,6 +162,11 @@ class TauronCostOptionsFlow(OptionsFlow):
         if user_input is not None:
             user_input = _flatten_input(user_input)
             errors = _validate(user_input)
+            if not errors:
+                ids = await async_source_ids(self.hass)
+                if any(value.strip() not in ids for key in SOURCE_FIELDS
+                       if (value := user_input.get(key) or "").strip()):
+                    errors = {"base": "source_not_found"}
             if errors:
                 return self.async_show_form(step_id="init", data_schema=_price_schema(user_input), errors=errors)
             return self.async_create_entry(title="", data=user_input)

@@ -70,7 +70,8 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
             "generation_sources": {"generation_source_t3": "tauron_importer:meter_generation_zone_3"},
         })
         config = flow.TauronCostConfigFlow()
-        with patch.object(config, "async_set_unique_id", AsyncMock()), \
+        with patch("custom_components.tauron_cost.config_flow.async_source_ids", AsyncMock(return_value={"tauron_importer:meter_generation_zone_3"})), \
+             patch.object(config, "async_set_unique_id", AsyncMock()), \
              patch.object(config, "_abort_if_unique_id_configured"), \
              patch.object(config, "async_create_entry", side_effect=lambda **kw: kw):
             result = await config.async_step_user(values)
@@ -79,7 +80,8 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("generation_credits", result["options"])
 
         options = flow.TauronCostOptionsFlow()
-        with patch.object(options, "async_create_entry", side_effect=lambda **kw: kw):
+        with patch("custom_components.tauron_cost.config_flow.async_source_ids", AsyncMock(return_value={"tauron_importer:meter_generation_zone_3"})), \
+             patch.object(options, "async_create_entry", side_effect=lambda **kw: kw):
             result = await options.async_step_init(values)
         self.assertEqual(result["data"]["credit_t3"], 0.7)
         self.assertNotIn("generation_sources", result["data"])
@@ -103,14 +105,43 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         prices = _prices(entry)
         self.assertEqual(prices["credit_t3"], 0.7)
         self.assertEqual(prices["generation_source_t3"], "tauron_importer:meter_generation_zone_3")
-        instance = SimpleNamespace(async_add_executor_job=AsyncMock())
-        with patch("homeassistant.components.recorder.get_instance", return_value=instance), \
-             patch("custom_components.tauron_cost.async_update_all", AsyncMock()):
+        with patch("custom_components.tauron_cost.async_rebuild_all", AsyncMock()) as rebuild:
             await _async_options_updated(object(), entry)
-        ids = instance.async_add_executor_job.call_args.args[2]
-        self.assertIn("tauron_cost:credit_zone_3", ids)
-        self.assertIn("tauron_cost:cost_zone_3", ids)
+        self.assertEqual(rebuild.await_args.args[2]["credit_t3"], 0.7)
+
+    async def test_missing_source_is_rejected(self):
+        options = flow.TauronCostOptionsFlow()
+        values = {"generation_sources": {"generation_source_t1": "tauron_importer:missing"}}
+        with patch("custom_components.tauron_cost.config_flow.async_source_ids", AsyncMock(return_value=set())), \
+             patch.object(options, "async_show_form", side_effect=lambda **kw: kw):
+            result = await options.async_step_init(values)
+        self.assertEqual(result["errors"], {"base": "source_not_found"})
+
 
 
 if __name__ == "__main__":
     unittest.main()
+
+class RebuildTransactionTests(unittest.TestCase):
+    def test_import_failure_rolls_back_and_resets_metadata_cache(self):
+        from contextlib import contextmanager
+        from unittest.mock import Mock
+        from custom_components.tauron_cost.statistics import _replace_statistics
+        events = []
+        @contextmanager
+        def transaction(**kwargs):
+            try:
+                yield object()
+                events.append("commit")
+            except Exception:
+                events.append("rollback")
+                raise
+        manager = SimpleNamespace(delete=Mock(), reset=Mock())
+        instance = SimpleNamespace(get_session=Mock(return_value=object()), statistics_meta_manager=manager)
+        prepared = [({"statistic_id": "tauron_cost:cost_zone_1"}, [{"sum": 1}])]
+        with patch("homeassistant.helpers.recorder.session_scope", transaction), \
+             patch("homeassistant.components.recorder.statistics._import_statistics_with_session", side_effect=RuntimeError("failure")):
+            with self.assertRaises(RuntimeError):
+                _replace_statistics(instance, prepared)
+        self.assertEqual(events, ["rollback"])
+        manager.reset.assert_called_once()

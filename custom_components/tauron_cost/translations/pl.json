@@ -34,8 +34,10 @@
           },
           "generation_sources": {
             "name": "Statystyki energii oddanej",
-            "description": "Dokładny identyfikator tauron_importer: statystyki energii oddanej dla strefy 3. Użyj statystyki oddania do sieci, nie całkowitej produkcji fotowoltaiki. Puste pole wyłącza rekompensatę tej strefy. Strefy 1 i 2 używają automatycznie wykrytych statystyk zbilansowanej energii oddanej.",
+            "description": "Dokładne identyfikatory tauron_importer: dla energii oddanej do sieci w każdej strefie. Sprawdź strefę i kierunek energii. Puste pola stref 1 i 2 używają automatycznie wykrytych źródeł zbilansowanych; puste pole strefy 3 wyłącza jej rekompensatę.",
             "data": {
+              "generation_source_t1": "Strefa 1",
+              "generation_source_t2": "Strefa 2",
               "generation_source_t3": "Strefa 3"
             }
           },
@@ -57,7 +59,8 @@
     },
     "error": {
       "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
-      "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:."
+      "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:.",
+      "source_not_found": "Nie znaleziono jednej lub więcej podanych statystyk. Zaimportuj dane Tauron AMIplus i sprawdź identyfikatory."
     }
   },
   "options": {
@@ -95,8 +98,10 @@
           },
           "generation_sources": {
             "name": "Statystyki energii oddanej",
-            "description": "Dokładny identyfikator tauron_importer: statystyki energii oddanej dla strefy 3. Użyj statystyki oddania do sieci, nie całkowitej produkcji fotowoltaiki. Puste pole wyłącza rekompensatę tej strefy. Strefy 1 i 2 używają automatycznie wykrytych statystyk zbilansowanej energii oddanej.",
+            "description": "Dokładne identyfikatory tauron_importer: dla energii oddanej do sieci w każdej strefie. Sprawdź strefę i kierunek energii. Puste pola stref 1 i 2 używają automatycznie wykrytych źródeł zbilansowanych; puste pole strefy 3 wyłącza jej rekompensatę.",
             "data": {
+              "generation_source_t1": "Strefa 1",
+              "generation_source_t2": "Strefa 2",
               "generation_source_t3": "Strefa 3"
             }
           },
@@ -114,7 +119,8 @@
     },
     "error": {
       "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
-      "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:."
+      "invalid_source": "Podaj dokładny identyfikator statystyki zaczynający się od tauron_importer:.",
+      "source_not_found": "Nie znaleziono jednej lub więcej podanych statystyk. Zaimportuj dane Tauron AMIplus i sprawdź identyfikatory."
     }
   },
   "services": {

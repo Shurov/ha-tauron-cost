@@ -34,8 +34,10 @@
           },
           "generation_sources": {
             "name": "Generation statistics",
-            "description": "Exact tauron_importer: generation statistic ID for Zone 3. Use grid export, not total solar production. Leave blank to disable its credit. Zones 1 and 2 use the automatically detected balanced generation statistics.",
+            "description": "Exact tauron_importer: IDs for electricity supplied to the grid in each zone. Check the zone and energy direction. Blank zones 1 and 2 use the automatically detected balanced sources; blank zone 3 disables its credit.",
             "data": {
+              "generation_source_t1": "Zone 1",
+              "generation_source_t2": "Zone 2",
               "generation_source_t3": "Zone 3"
             }
           },
@@ -57,7 +59,8 @@
     },
     "error": {
       "invalid_rates": "Use a JSON object mapping dates in YYYY-MM-DD format to non-negative prices.",
-      "invalid_source": "Enter an exact statistic ID starting with tauron_importer:."
+      "invalid_source": "Enter an exact statistic ID starting with tauron_importer:.",
+      "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }
   },
   "options": {
@@ -95,8 +98,10 @@
           },
           "generation_sources": {
             "name": "Generation statistics",
-            "description": "Exact tauron_importer: generation statistic ID for Zone 3. Use grid export, not total solar production. Leave blank to disable its credit. Zones 1 and 2 use the automatically detected balanced generation statistics.",
+            "description": "Exact tauron_importer: IDs for electricity supplied to the grid in each zone. Check the zone and energy direction. Blank zones 1 and 2 use the automatically detected balanced sources; blank zone 3 disables its credit.",
             "data": {
+              "generation_source_t1": "Zone 1",
+              "generation_source_t2": "Zone 2",
               "generation_source_t3": "Zone 3"
             }
           },
@@ -114,7 +119,8 @@
     },
     "error": {
       "invalid_rates": "Use a JSON object mapping dates in YYYY-MM-DD format to non-negative prices.",
-      "invalid_source": "Enter an exact statistic ID starting with tauron_importer:."
+      "invalid_source": "Enter an exact statistic ID starting with tauron_importer:.",
+      "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }
   },
   "services": {
