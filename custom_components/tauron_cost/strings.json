@@ -3,11 +3,11 @@
     "step": {
       "user": {
         "title": "Tauron zone prices",
-        "description": "Match the zone numbers to your Tauron tariff. Find statistic IDs in Developer Tools → Statistics. Saving rebuilds historical cost and compensation statistics.",
+        "description": "Saving rebuilds historical cost and compensation statistics.",
         "sections": {
           "import_prices": {
             "name": "Electricity import prices (PLN/kWh)",
-            "description": "Enter the cost per kWh drawn from the grid, including variable charges and taxes from your bill. Fixed fees are excluded. Zone 3 requires an ID under Consumption statistics.",
+            "description": "Match the zone numbers to your Tauron tariff. Enter the cost per kWh drawn from the grid, including variable charges and taxes from your bill. Fixed fees are excluded. Zone 3 requires an ID under Consumption statistics.",
             "data": {
               "price_t1": "Zone 1 import price",
               "price_t2": "Zone 2 import price",
@@ -15,8 +15,8 @@
             }
           },
           "generation_credits": {
-            "name": "Generation credits (PLN/kWh)",
-            "description": "Enter what you are paid per kWh exported to the grid, or enter 0 if you receive no monetary compensation. This rate applies to every date and produces a separate compensation statistic for the Energy dashboard. Zone 3 requires an ID under Generation statistics.",
+            "name": "Generation credits (PLN/kWh, optional)",
+            "description": "Skip this section if you export no electricity or receive no compensation. Blank rates default to 0 PLN/kWh. If you receive compensation, enter the rate per kWh exported. This rate applies to every date and produces a separate compensation statistic for the Energy dashboard. Zone 3 requires an ID under Generation statistics.",
             "data": {
               "credit_t1": "Zone 1 export credit",
               "credit_t2": "Zone 2 export credit",
@@ -25,7 +25,7 @@
           },
           "consumption_sources": {
             "name": "Consumption statistics",
-            "description": "Paste the full tauron_importer: statistic ID for each grid import zone. Choose the statistic for that zone. Leave Zones 1 and 2 blank to use the default balanced consumption statistics. Leave Zone 3 blank to skip its import cost.",
+            "description": "In Developer Tools → Statistics, copy the exact tauron_importer: consumption statistic ID for each grid import zone. Leave Zones 1 and 2 blank to use the default balanced consumption statistics. Leave Zone 3 blank to skip its import cost.",
             "data": {
               "source_t1": "Zone 1 consumption statistic id",
               "source_t2": "Zone 2 consumption statistic id",
@@ -34,7 +34,7 @@
           },
           "generation_sources": {
             "name": "Generation statistics",
-            "description": "Paste the full tauron_importer: statistic ID for each grid export zone. Leave Zones 1 and 2 blank to use the default balanced generation statistics. Leave Zone 3 blank to skip its compensation.",
+            "description": "In Developer Tools → Statistics, copy the exact tauron_importer: generation statistic ID for each grid export zone. Leave Zones 1 and 2 blank to use the default balanced generation statistics. Leave Zone 3 blank to skip its compensation.",
             "data": {
               "generation_source_t1": "Zone 1 generation statistic id",
               "generation_source_t2": "Zone 2 generation statistic id",
@@ -57,11 +57,11 @@
     "step": {
       "init": {
         "title": "Tauron zone prices",
-        "description": "Match the zone numbers to your Tauron tariff. Find statistic IDs in Developer Tools → Statistics. Saving rebuilds historical cost and compensation statistics.",
+        "description": "Saving rebuilds historical cost and compensation statistics.",
         "sections": {
           "import_prices": {
             "name": "Electricity import prices (PLN/kWh)",
-            "description": "Enter the cost per kWh drawn from the grid, including variable charges and taxes from your bill. Fixed fees are excluded. Zone 3 requires an ID under Consumption statistics.",
+            "description": "Match the zone numbers to your Tauron tariff. Enter the cost per kWh drawn from the grid, including variable charges and taxes from your bill. Fixed fees are excluded. Zone 3 requires an ID under Consumption statistics.",
             "data": {
               "price_t1": "Zone 1 import price",
               "price_t2": "Zone 2 import price",
@@ -69,8 +69,8 @@
             }
           },
           "generation_credits": {
-            "name": "Generation credits (PLN/kWh)",
-            "description": "Enter what you are paid per kWh exported to the grid, or enter 0 if you receive no monetary compensation. This rate applies to every date and produces a separate compensation statistic for the Energy dashboard. Zone 3 requires an ID under Generation statistics.",
+            "name": "Generation credits (PLN/kWh, optional)",
+            "description": "Skip this section if you export no electricity or receive no compensation. Blank rates default to 0 PLN/kWh. If you receive compensation, enter the rate per kWh exported. This rate applies to every date and produces a separate compensation statistic for the Energy dashboard. Zone 3 requires an ID under Generation statistics.",
             "data": {
               "credit_t1": "Zone 1 export credit",
               "credit_t2": "Zone 2 export credit",
@@ -79,7 +79,7 @@
           },
           "consumption_sources": {
             "name": "Consumption statistics",
-            "description": "Paste the full tauron_importer: statistic ID for each grid import zone. Choose the statistic for that zone. Leave Zones 1 and 2 blank to use the default balanced consumption statistics. Leave Zone 3 blank to skip its import cost.",
+            "description": "In Developer Tools → Statistics, copy the exact tauron_importer: consumption statistic ID for each grid import zone. Leave Zones 1 and 2 blank to use the default balanced consumption statistics. Leave Zone 3 blank to skip its import cost.",
             "data": {
               "source_t1": "Zone 1 consumption statistic id",
               "source_t2": "Zone 2 consumption statistic id",
@@ -88,7 +88,7 @@
           },
           "generation_sources": {
             "name": "Generation statistics",
-            "description": "Paste the full tauron_importer: statistic ID for each grid export zone. Leave Zones 1 and 2 blank to use the default balanced generation statistics. Leave Zone 3 blank to skip its compensation.",
+            "description": "In Developer Tools → Statistics, copy the exact tauron_importer: generation statistic ID for each grid export zone. Leave Zones 1 and 2 blank to use the default balanced generation statistics. Leave Zone 3 blank to skip its compensation.",
             "data": {
               "generation_source_t1": "Zone 1 generation statistic id",
               "generation_source_t2": "Zone 2 generation statistic id",

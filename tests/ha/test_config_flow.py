@@ -33,6 +33,27 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(set(sections[item["name"]]["data"]),
                                          {field["name"] for field in item["schema"]})
 
+    def test_generation_credits_are_optional_with_zero_defaults(self):
+        for saved in ({}, {"credit_t1": 0.7}):
+            with self.subTest(saved=saved):
+                schema = flow._price_schema(saved)
+                serialized = serialize_schema(schema, custom_serializer=custom_serializer)
+                section = next(item for item in serialized if item["name"] == "generation_credits")
+                self.assertFalse(section.get("required"))
+                self.assertNotIn("default", section)
+                for field in section["schema"]:
+                    self.assertFalse(field.get("required"))
+                    self.assertEqual(field["default"], 0)
+                    self.assertEqual(field["description"]["suggested_value"], saved.get(field["name"], 0))
+                for values in ({}, {"generation_credits": {}}):
+                    flat = flow._flatten_input(schema(values))
+                    prices = _prices(SimpleNamespace(options=flat))
+                    self.assertEqual([prices[f"credit_t{zone}"] for zone in (1, 2, 3)], [0, 0, 0])
+                effective_prices = _prices(SimpleNamespace(options=saved))
+                self.assertEqual(effective_prices["credit_t1"], saved.get("credit_t1", 0))
+                self.assertEqual(effective_prices["credit_t2"], 0)
+                self.assertEqual(effective_prices["credit_t3"], 0)
+
     def test_legacy_flat_options_prefill_and_round_trip(self):
         current = {"price_t1": 1.2, "price_t2": 0.6, "credit_t1": 0.8,
                    "credit_t2": 0.4, "price_t3": 0.9,
@@ -90,11 +111,15 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(options, "async_show_form", side_effect=lambda **kw: kw):
             result = await options.async_step_init(values)
             self.assertEqual(result["errors"], {"base": "invalid_source"})
-            self.assertEqual(result["data_schema"]({})["generation_credits"]["credit_t3"], 0.7)
+            schema = serialize_schema(result["data_schema"], custom_serializer=custom_serializer)
+            credits = next(item["schema"] for item in schema if item["name"] == "generation_credits")
+            self.assertEqual(credits[2]["description"]["suggested_value"], 0.7)
             with patch.object(type(options), "config_entry", new_callable=PropertyMock,
                               return_value=SimpleNamespace(options={"credit_t3": 0.9})):
                 result = await options.async_step_init()
-                self.assertEqual(result["data_schema"]({})["generation_credits"]["credit_t3"], 0.9)
+                schema = serialize_schema(result["data_schema"], custom_serializer=custom_serializer)
+                credits = next(item["schema"] for item in schema if item["name"] == "generation_credits")
+                self.assertEqual(credits[2]["description"]["suggested_value"], 0.9)
 
     async def test_runtime_keeps_credit_and_rebuild_clears_third_zone(self):
         entry = SimpleNamespace(options={"credit_t3": 0.7,

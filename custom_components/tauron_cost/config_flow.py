@@ -41,6 +41,7 @@ from .const import (
     CONF_SOURCE_T3,
     DEFAULT_CREDIT_T1,
     DEFAULT_CREDIT_T2,
+    DEFAULT_CREDIT_T3,
     DEFAULT_PRICE_T1,
     DEFAULT_PRICE_T2,
     DOMAIN,
@@ -81,20 +82,30 @@ def _price_schema(current: dict[str, Any]) -> vol.Schema:
     defaults = {
         CONF_PRICE_T1: DEFAULT_PRICE_T1, CONF_PRICE_T2: DEFAULT_PRICE_T2,
         CONF_PRICE_T3: 0.0, CONF_CREDIT_T1: DEFAULT_CREDIT_T1,
-        CONF_CREDIT_T2: DEFAULT_CREDIT_T2, CONF_CREDIT_T3: 0.0,
+        CONF_CREDIT_T2: DEFAULT_CREDIT_T2, CONF_CREDIT_T3: DEFAULT_CREDIT_T3,
     }
     fields = {}
     for name, keys in FORM_SECTIONS.items():
         section_fields = {}
         for key in keys:
-            if key in defaults:
-                marker = vol.Required if key not in (CONF_PRICE_T3, CONF_CREDIT_T3) else vol.Optional
+            if name == "generation_credits":
+                section_fields[vol.Optional(
+                    key,
+                    default=defaults[key],
+                    description={"suggested_value": current.get(key, defaults[key])},
+                )] = price
+            elif key in defaults:
+                marker = vol.Optional if key == CONF_PRICE_T3 else vol.Required
                 section_fields[marker(key, default=current.get(key, defaults[key]))] = price
             else:
                 # Suggested values allow clearing a previously configured source/history.
                 marker = vol.Optional(key, description={"suggested_value": current.get(key, "")})
                 section_fields[marker] = TextSelector()
-        fields[vol.Required(name, default=dict)] = section(
+        if name == "generation_credits":
+            section_marker = vol.Optional(name)
+        else:
+            section_marker = vol.Required(name, default=dict)
+        fields[section_marker] = section(
             vol.Schema(section_fields),
             {"collapsed": name == "generation_sources"},
         )

@@ -28,12 +28,12 @@ CONF_GENERATION_SOURCE_T2 = "generation_source_t2"
 CONF_GENERATION_SOURCE_T3 = "generation_source_t3"
 CURRENCY = "PLN"
 
-# Defaults from Dawid's invoice (brutto). Editable in the options flow.
+# Example import prices from Dawid's invoice (brutto).
 DEFAULT_PRICE_T1 = 1.0770
 DEFAULT_PRICE_T2 = 0.6363
 DEFAULT_PRICE_T3 = 0.0
-DEFAULT_CREDIT_T1 = 0.8515
-DEFAULT_CREDIT_T2 = 0.4989
+DEFAULT_CREDIT_T1 = 0.0
+DEFAULT_CREDIT_T2 = 0.0
 DEFAULT_CREDIT_T3 = 0.0
 
 SERVICE_RECALCULATE = "recalculate"

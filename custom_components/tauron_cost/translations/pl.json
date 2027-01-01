@@ -3,11 +3,11 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Dopasuj numery stref do taryfy Tauron. Identyfikatory znajdziesz w Narzędziach deweloperskich → Statystyki. Zapisanie ustawień przeliczy historię kosztów i rekompensat.",
+        "description": "Zapisanie ustawień przeliczy historię kosztów i rekompensat.",
         "sections": {
           "import_prices": {
             "name": "Ceny energii pobranej (PLN/kWh)",
-            "description": "Podaj koszt każdej kWh pobranej z sieci według faktury, z opłatami zmiennymi i podatkami. Opłaty stałe są pomijane. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii pobranej.",
+            "description": "Dopasuj numery stref do taryfy Tauron. Podaj koszt każdej kWh pobranej z sieci według faktury, z opłatami zmiennymi i podatkami. Opłaty stałe są pomijane. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii pobranej.",
             "data": {
               "price_t1": "Strefa 1 — cena poboru",
               "price_t2": "Strefa 2 — cena poboru",
@@ -15,8 +15,8 @@
             }
           },
           "generation_credits": {
-            "name": "Wartość energii oddanej (PLN/kWh)",
-            "description": "Podaj stawkę rozliczeniową za każdą kWh oddaną do sieci lub 0, jeśli nie rozliczasz energii oddanej w pieniądzu. Stawka obowiązuje dla wszystkich dat i zasila osobną statystykę rekompensaty w panelu Energia. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii oddanej.",
+            "name": "Wartość energii oddanej (PLN/kWh, opcjonalnie)",
+            "description": "Jeśli nie oddajesz energii do sieci lub nie otrzymujesz rekompensaty, możesz pominąć całą sekcję. Puste pola oznaczają 0 PLN/kWh. Jeśli otrzymujesz rekompensatę, podaj stawkę za każdą kWh oddaną do sieci. Stawka obowiązuje dla wszystkich dat i zasila osobną statystykę rekompensaty w panelu Energia. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii oddanej.",
             "data": {
               "credit_t1": "Strefa 1 — stawka za oddanie",
               "credit_t2": "Strefa 2 — stawka za oddanie",
@@ -25,7 +25,7 @@
           },
           "consumption_sources": {
             "name": "Statystyki energii pobranej",
-            "description": "Wklej pełny identyfikator tauron_importer: dla każdej strefy poboru. Wybierz statystykę danej strefy. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego poboru. Puste pole strefy 3 wyłącza obliczanie jej kosztu.",
+            "description": "W Narzędziach deweloperskich → Statystyki skopiuj pełny identyfikator tauron_importer: statystyki energii pobranej dla każdej strefy taryfowej. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego poboru. Puste pole strefy 3 wyłącza obliczanie jej kosztu.",
             "data": {
               "source_t1": "Strefa 1 — identyfikator statystyki poboru",
               "source_t2": "Strefa 2 — identyfikator statystyki poboru",
@@ -34,7 +34,7 @@
           },
           "generation_sources": {
             "name": "Statystyki energii oddanej",
-            "description": "Wklej pełny identyfikator tauron_importer: dla każdej strefy oddawania energii. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego oddawania. Puste pole strefy 3 wyłącza jej rekompensatę.",
+            "description": "W Narzędziach deweloperskich → Statystyki skopiuj pełny identyfikator tauron_importer: statystyki energii oddanej dla każdej strefy taryfowej. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego oddawania. Puste pole strefy 3 wyłącza jej rekompensatę.",
             "data": {
               "generation_source_t1": "Strefa 1 — identyfikator statystyki oddawania",
               "generation_source_t2": "Strefa 2 — identyfikator statystyki oddawania",
@@ -57,11 +57,11 @@
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Dopasuj numery stref do taryfy Tauron. Identyfikatory znajdziesz w Narzędziach deweloperskich → Statystyki. Zapisanie ustawień przeliczy historię kosztów i rekompensat.",
+        "description": "Zapisanie ustawień przeliczy historię kosztów i rekompensat.",
         "sections": {
           "import_prices": {
             "name": "Ceny energii pobranej (PLN/kWh)",
-            "description": "Podaj koszt każdej kWh pobranej z sieci według faktury, z opłatami zmiennymi i podatkami. Opłaty stałe są pomijane. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii pobranej.",
+            "description": "Dopasuj numery stref do taryfy Tauron. Podaj koszt każdej kWh pobranej z sieci według faktury, z opłatami zmiennymi i podatkami. Opłaty stałe są pomijane. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii pobranej.",
             "data": {
               "price_t1": "Strefa 1 — cena poboru",
               "price_t2": "Strefa 2 — cena poboru",
@@ -69,8 +69,8 @@
             }
           },
           "generation_credits": {
-            "name": "Wartość energii oddanej (PLN/kWh)",
-            "description": "Podaj stawkę rozliczeniową za każdą kWh oddaną do sieci lub 0, jeśli nie rozliczasz energii oddanej w pieniądzu. Stawka obowiązuje dla wszystkich dat i zasila osobną statystykę rekompensaty w panelu Energia. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii oddanej.",
+            "name": "Wartość energii oddanej (PLN/kWh, opcjonalnie)",
+            "description": "Jeśli nie oddajesz energii do sieci lub nie otrzymujesz rekompensaty, możesz pominąć całą sekcję. Puste pola oznaczają 0 PLN/kWh. Jeśli otrzymujesz rekompensatę, podaj stawkę za każdą kWh oddaną do sieci. Stawka obowiązuje dla wszystkich dat i zasila osobną statystykę rekompensaty w panelu Energia. Strefa 3 wymaga identyfikatora w sekcji Statystyki energii oddanej.",
             "data": {
               "credit_t1": "Strefa 1 — stawka za oddanie",
               "credit_t2": "Strefa 2 — stawka za oddanie",
@@ -79,7 +79,7 @@
           },
           "consumption_sources": {
             "name": "Statystyki energii pobranej",
-            "description": "Wklej pełny identyfikator tauron_importer: dla każdej strefy poboru. Wybierz statystykę danej strefy. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego poboru. Puste pole strefy 3 wyłącza obliczanie jej kosztu.",
+            "description": "W Narzędziach deweloperskich → Statystyki skopiuj pełny identyfikator tauron_importer: statystyki energii pobranej dla każdej strefy taryfowej. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego poboru. Puste pole strefy 3 wyłącza obliczanie jej kosztu.",
             "data": {
               "source_t1": "Strefa 1 — identyfikator statystyki poboru",
               "source_t2": "Strefa 2 — identyfikator statystyki poboru",
@@ -88,7 +88,7 @@
           },
           "generation_sources": {
             "name": "Statystyki energii oddanej",
-            "description": "Wklej pełny identyfikator tauron_importer: dla każdej strefy oddawania energii. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego oddawania. Puste pole strefy 3 wyłącza jej rekompensatę.",
+            "description": "W Narzędziach deweloperskich → Statystyki skopiuj pełny identyfikator tauron_importer: statystyki energii oddanej dla każdej strefy taryfowej. Puste pola stref 1 i 2 włączają domyślne statystyki zbilansowanego oddawania. Puste pole strefy 3 wyłącza jej rekompensatę.",
             "data": {
               "generation_source_t1": "Strefa 1 — identyfikator statystyki oddawania",
               "generation_source_t2": "Strefa 2 — identyfikator statystyki oddawania",

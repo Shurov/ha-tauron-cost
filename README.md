@@ -45,9 +45,10 @@ import prices and generation credit rates for each configured zone.
 
 1. Install via HACS (custom repository, category "Integration"), restart.
 2. Settings → Devices & Services → Add Integration → **Tauron Cost**.
-   Enter the PLN/kWh import prices and generation credit rates for your zones
-   (defaults are placeholders — use your own from the invoice). For G13, provide
-   the three consumption statistic IDs and, if applicable, the zone 3 generation ID.
+   Enter your import prices in PLN/kWh. For G13, provide the three consumption
+   statistic IDs. Generation credits are optional and default to zero. If you
+   receive compensation for exported electricity, enter the rate in PLN/kWh
+   for each export zone and provide a generation statistic ID for Zone 3 if used.
 
 The cost and credit statistics (`tauron_cost:cost_zone_1/2/3` and
 `tauron_cost:credit_zone_1/2/3`) are updated every few hours. Zone 3 statistics
