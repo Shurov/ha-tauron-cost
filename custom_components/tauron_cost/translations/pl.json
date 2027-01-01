@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii. Sprawdź strefę i kierunek energii dla każdej statystyki energii oddanej.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -15,7 +15,11 @@
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "rates_t1": "Zone 1 dated price history (optional)",
           "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)"
+          "rates_t3": "Zone 3 dated price history (optional)",
+          "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
+          "generation_source_t1": "Strefa 1: identyfikator statystyki energii oddanej",
+          "generation_source_t2": "Strefa 2: identyfikator statystyki energii oddanej",
+          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej"
         }
       }
     },
@@ -25,14 +29,15 @@
     },
     "error": {
       "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "source_not_found": "Nie znaleziono podanej statystyki."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia. Puste pola T1 i T2 korzystają z dotychczasowych statystyk zbilansowanych, a puste T3 wyłącza tę strefę. Historia cen to obiekt JSON, który przypisuje ceny w PLN/kWh do dat lokalnych. Bez historii bieżąca cena obowiązuje dla wszystkich dat. Zmiany powodują ponowne przeliczenie historii. Sprawdź strefę i kierunek energii dla każdej statystyki energii oddanej.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -44,13 +49,18 @@
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "rates_t1": "Zone 1 dated price history (optional)",
           "rates_t2": "Zone 2 dated price history (optional)",
-          "rates_t3": "Zone 3 dated price history (optional)"
+          "rates_t3": "Zone 3 dated price history (optional)",
+          "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
+          "generation_source_t1": "Strefa 1: identyfikator statystyki energii oddanej",
+          "generation_source_t2": "Strefa 2: identyfikator statystyki energii oddanej",
+          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej"
         }
       }
     },
     "error": {
       "invalid_rates": "Użyj obiektu JSON, który przypisuje nieujemne ceny do dat w formacie RRRR-MM-DD.",
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "source_not_found": "Nie znaleziono podanej statystyki."
     }
   },
   "services": {

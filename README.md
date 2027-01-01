@@ -8,7 +8,8 @@ The three consumption inputs can be mapped to exact `tauron_importer:` statistic
 IDs. For G13 enter the three **consumption** zone IDs, not the overall total;
 match each ID to the price for that zone. Leave the third ID empty for two
 zones. Empty zone 1 and 2 IDs retain the original G12 balanced-source defaults.
-The existing two generation credit series still use balanced G12 sources.
+Generation sources are independently configurable for all three zones. Blank
+zones 1 and 2 use the legacy balanced sources; blank zone 3 disables its credit.
 
 Each zone optionally accepts a dated price history as a JSON object, for example
 `{"2023-01-01": 0.85, "2025-01-01": 1.10}`. Dates are inclusive and use
@@ -35,14 +36,14 @@ hand, never gets extended, so after a few days the Energy dashboard stops showin
 electricity cost. This integration computes `consumption × zone price` hourly and
 appends it to `tauron_cost:*` statistics on a timer, so the cost never freezes.
 
-It is zone-aware for **G12** (two tariff zones): separate import prices for day
-(T1) and night (T2), plus the net-metering credit value (opust) per zone.
+It supports **G12** (two zones) and **G13** (three zones) with separate import
+prices and generation credit rates for each configured zone.
 
 ## Requirements
 
 - Home Assistant 2025.8.0+
 - The **Tauron AMIplus** integration set up and having imported zone statistics
-  (`balanced_consumption_zone_1/2`, `balanced_generation_zone_1/2`).
+  (legacy balanced zone 1/2 sources or configured consumption and generation IDs).
 
 ## Setup
 
@@ -51,12 +52,14 @@ It is zone-aware for **G12** (two tariff zones): separate import prices for day
    download it, and restart Home Assistant. For a prerelease, use **Redownload**
    in HACS and select its version explicitly if it is not offered by default.
 2. Settings → Devices & Services → Add Integration → **Tauron Cost**.
-   The Tauron importer is detected automatically; enter your four PLN/kWh prices
-   (defaults are placeholders — use your own from the invoice).
+   Enter the PLN/kWh import prices and generation credit rates for your zones
+   (defaults are placeholders — use your own from the invoice). For G13, provide
+   the three consumption IDs and any applicable generation IDs.
 
-The cost statistics (`tauron_cost:cost_zone_1/2`, `credit_zone_1/2`) are then
-updated every few hours. Wire them in the Energy dashboard as the grid source's
-cost / compensation.
+The cost and credit statistics (`tauron_cost:cost_zone_1/2/3` and
+`tauron_cost:credit_zone_1/2/3`) are updated every few hours. Zone 3 statistics
+are created only for configured sources. Wire them in the Energy dashboard as
+the grid source's cost / compensation.
 
 Change prices anytime via **Configure** — the cost history is rebuilt. The
 `tauron_cost.recalculate` service forces an immediate catch-up.
