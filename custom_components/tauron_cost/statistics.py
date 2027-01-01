@@ -145,12 +145,17 @@ def _replace_statistics(instance, prepared):
     from homeassistant.components.recorder.statistics import _import_statistics_with_session
     from homeassistant.helpers.recorder import session_scope
 
-    with session_scope(session=instance.get_session()) as session:
-        ids = [metadata["statistic_id"] for metadata, _ in prepared]
-        instance.statistics_meta_manager.delete(session, ids)
-        for metadata, points in prepared:
-            if not _import_statistics_with_session(instance, session, metadata, points, Statistics):
-                raise RuntimeError(f"Failed importing {metadata['statistic_id']}")
+    try:
+        with session_scope(session=instance.get_session()) as session:
+            ids = [metadata["statistic_id"] for metadata, _ in prepared]
+            instance.statistics_meta_manager.delete(session, ids)
+            for metadata, points in prepared:
+                if not _import_statistics_with_session(instance, session, metadata, points, Statistics):
+                    raise RuntimeError(f"Failed importing {metadata['statistic_id']}")
+    except Exception:
+        # The manager's cache is changed before commit; a rollback invalidates it.
+        instance.statistics_meta_manager.reset()
+        raise
 
 
 async def async_rebuild_all(hass, prefix, options):
