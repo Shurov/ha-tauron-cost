@@ -43,7 +43,7 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(series[-1][0].cost_key, "cost_zone_3")
         self.assertEqual(series[-1][1], "tauron_importer:meter_consumption_zone_3")
 
-    async def test_consumption_is_priced_and_accumulated(self):
+    async def test_future_updates_use_date_of_consumption(self):
         starts = [datetime(2024, 12, 31, 12, tzinfo=timezone.utc),
                   datetime(2025, 1, 1, 12, tzinfo=timezone.utc)]
         series = stats.CostSeries("cost_zone_3", "", "price_t3", 0, "T3")
@@ -51,7 +51,8 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(stats, "_last_cost", AsyncMock(return_value=(None, 0))), \
              patch.object(stats, "_importer_changes", AsyncMock(return_value=[(starts[0], 2), (starts[1], 3)])), \
              patch.object(stats, "async_add_external_statistics", side_effect=lambda h, m, p: saved.extend(p)):
-            count = await stats.async_update_series(object(), "", series, 2,
-                "tauron_importer:meter_consumption_zone_3")
+            count = await stats.async_update_series(object(), "", series, 9,
+                "tauron_importer:meter_consumption_zone_3",
+                stats.parse_rates('{"2024-01-01":1.0,"2025-01-01":2.0}'))
         self.assertEqual(count, 2)
-        self.assertEqual([point["sum"] for point in saved], [4, 10])
+        self.assertEqual([point["sum"] for point in saved], [2, 8])

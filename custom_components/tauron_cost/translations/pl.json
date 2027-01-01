@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices.",
+        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. A rate history is a JSON object of effective local dates and PLN/kWh prices, e.g. {\"2024-01-01\":1.2,\"2025-01-01\":1.3}. Without a history, the current price applies to all dates. Changes rebuild history.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -12,7 +12,10 @@
           "price_t3": "Zone 3 import price (PLN/kWh)",
           "source_t1": "Zone 1 consumption statistic ID (optional)",
           "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)"
+          "source_t3": "Zone 3 consumption statistic ID (optional)",
+          "rates_t1": "Zone 1 dated price history (optional)",
+          "rates_t2": "Zone 2 dated price history (optional)",
+          "rates_t3": "Zone 3 dated price history (optional)"
         }
       }
     },
@@ -21,6 +24,7 @@
       "already_configured": "Tauron Cost jest już skonfigurowany."
     },
     "error": {
+      "invalid_rates": "Use a JSON object of ISO dates to non-negative prices, e.g. {\"2025-01-01\":1.23}.",
       "invalid_source": "Enter an exact tauron_importer: statistic ID."
     }
   },
@@ -28,7 +32,7 @@
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices.",
+        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. A rate history is a JSON object of effective local dates and PLN/kWh prices, e.g. {\"2024-01-01\":1.2,\"2025-01-01\":1.3}. Without a history, the current price applies to all dates. Changes rebuild history.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -37,11 +41,15 @@
           "price_t3": "Zone 3 import price (PLN/kWh)",
           "source_t1": "Zone 1 consumption statistic ID (optional)",
           "source_t2": "Zone 2 consumption statistic ID (optional)",
-          "source_t3": "Zone 3 consumption statistic ID (optional)"
+          "source_t3": "Zone 3 consumption statistic ID (optional)",
+          "rates_t1": "Zone 1 dated price history (optional)",
+          "rates_t2": "Zone 2 dated price history (optional)",
+          "rates_t3": "Zone 3 dated price history (optional)"
         }
       }
     },
     "error": {
+      "invalid_rates": "Use a JSON object of ISO dates to non-negative prices, e.g. {\"2025-01-01\":1.23}.",
       "invalid_source": "Enter an exact tauron_importer: statistic ID."
     }
   },

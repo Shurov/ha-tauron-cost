@@ -30,7 +30,9 @@ from .const import (
     CONF_SOURCE_T2,
     CONF_SOURCE_T3,
     CONF_PRICE_T3,
+    CONF_RATES_T1, CONF_RATES_T2, CONF_RATES_T3,
 )
+from .rates import parse_rates, price_on
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -91,7 +93,7 @@ async def _importer_changes(
 
 async def async_update_series(
     hass: HomeAssistant, prefix: str, series: CostSeries, price: float,
-    source_id: str | None = None,
+    source_id: str | None = None, rates=None,
 ) -> int:
     """Extend one cost statistic with new hours of importer data x price."""
     cost_id = f"{DOMAIN}:{series.cost_key}"
@@ -107,7 +109,7 @@ async def async_update_series(
 
     points: list[StatisticData] = []
     for start, change in changes:
-        value = change * price
+        value = change * price_on(rates or [], dt_util.as_local(start).date(), price)
         running += value
         points.append(StatisticData(start=start, state=round(value, 4), sum=round(running, 4)))
 
@@ -141,10 +143,13 @@ async def async_update_all(hass: HomeAssistant, prefix: str, prices: dict) -> in
     total = 0
     for series, source in configured_series(prices):
         price = prices.get(series.price_option, series.default_price)
+        rate_key = {"price_t1": CONF_RATES_T1, "price_t2": CONF_RATES_T2,
+                    "price_t3": CONF_RATES_T3}.get(series.price_option)
         try:
             if not source and not prefix:
                 continue
-            total += await async_update_series(hass, prefix, series, price, source)
+            rates = parse_rates(prices.get(rate_key, "")) if rate_key else []
+            total += await async_update_series(hass, prefix, series, price, source, rates)
         except Exception:  # noqa: BLE001 - one bad series must not stop the rest
             _LOGGER.exception("Failed updating cost series %s", series.cost_key)
     if total:
