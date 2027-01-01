@@ -49,6 +49,14 @@ async def async_detect_prefix(hass: HomeAssistant) -> str | None:
     return None
 
 
+async def async_source_ids(hass: HomeAssistant) -> set[str]:
+    """List available cumulative statistics from the recorder."""
+    items = await get_instance(hass).async_add_executor_job(
+        list_statistic_ids, hass, None, "sum"
+    )
+    return {item["statistic_id"] for item in items}
+
+
 def _to_dt(start) -> datetime:
     """Recorder 'start' may be a float timestamp or a datetime; normalise to UTC."""
     if isinstance(start, (int, float)):
@@ -107,37 +115,74 @@ async def async_update_series(
     if not changes:
         return 0
 
-    points: list[StatisticData] = []
-    for start, change in changes:
-        value = change * price
-        running += value
-        points.append(StatisticData(start=start, state=round(value, 4), sum=round(running, 4)))
-
-    metadata = StatisticMetaData(
-        mean_type=StatisticMeanType.NONE,
-        has_sum=True,
-        name=series.name,
-        source=DOMAIN,
-        statistic_id=cost_id,
-        unit_of_measurement=CURRENCY,
-        unit_class=None,
-    )
+    metadata, points = _build_statistics(series, changes, price, running=running)
     async_add_external_statistics(hass, metadata, points)
     return len(points)
 
 
+def _build_statistics(series, changes, price, rates=None, running=0):
+    """Prepare all calculated points before changing the recorder."""
+    points = []
+    for start, change in changes:
+        value = change * price
+        running += value
+        points.append(StatisticData(start=start, state=round(value, 4), sum=round(running, 4)))
+    metadata = StatisticMetaData(
+        mean_type=StatisticMeanType.NONE, has_sum=True, name=series.name,
+        source=DOMAIN, statistic_id=f"{DOMAIN}:{series.cost_key}",
+        unit_of_measurement=CURRENCY, unit_class=None,
+    )
+    return metadata, points
+
+
+def _replace_statistics(instance, prepared):
+    """Replace prepared statistics together in one recorder transaction.
+
+    HA has no public atomic replace API. These recorder internals are shared by
+    HA's clear and import operations; recheck them when raising the minimum HA version.
+    """
+    from homeassistant.components.recorder.db_schema import Statistics
+    from homeassistant.components.recorder.statistics import _import_statistics_with_session
+    from homeassistant.helpers.recorder import session_scope
+
+    with session_scope(session=instance.get_session()) as session:
+        ids = [metadata["statistic_id"] for metadata, _ in prepared]
+        instance.statistics_meta_manager.delete(session, ids)
+        for metadata, points in prepared:
+            if not _import_statistics_with_session(instance, session, metadata, points, Statistics):
+                raise RuntimeError(f"Failed importing {metadata['statistic_id']}")
+
+
+async def async_rebuild_all(hass, prefix, options):
+    """Read and calculate all available source data before an atomic replacement."""
+    ids = await async_source_ids(hass)
+    prepared = []
+    for series, explicit in configured_series(options):
+        source = explicit or (f"{prefix}{series.importer_suffix}" if prefix else "")
+        if source not in ids:
+            if explicit:
+                raise ValueError(f"Source statistic not found: {source}")
+            _LOGGER.warning("Skipping unavailable legacy source %s", source or series.importer_suffix)
+            continue
+        changes = await _importer_changes(hass, source, dt_util.utc_from_timestamp(0))
+        if not changes:
+            _LOGGER.warning("No hourly changes for source %s; preserving existing statistic", source)
+            continue
+        prepared.append(_build_statistics(series, changes,
+                                        options.get(series.price_option, series.default_price)))
+    if prepared:
+        instance = get_instance(hass)
+        await instance.async_add_executor_job(_replace_statistics, instance, prepared)
+
+
+
 def configured_series(options: dict) -> list[tuple[CostSeries, str | None]]:
     """Use explicit consumption statistics when supplied; preserve G12 defaults."""
-    sources = (CONF_SOURCE_T1, CONF_SOURCE_T2)
-    result = [(series, options.get(sources[index]) or None)
-              for index, series in enumerate(SERIES[:2])]
-    result.extend((series, None) for series in SERIES[2:])
-    if options.get(CONF_SOURCE_T3):
-        result.append((CostSeries("cost_zone_3", "", CONF_PRICE_T3, 0.0,
-                                  "Tauron koszt T3"), options[CONF_SOURCE_T3]))
-    if source := (options.get(CONF_GENERATION_SOURCE_T3) or "").strip():
-        result.append((CostSeries("credit_zone_3", "", CONF_CREDIT_T3, 0.0,
-                                  "Tauron opust T3"), source))
+    result = []
+    for series in SERIES:
+        source = (options.get(series.source_option) or "").strip()
+        if source or series.importer_suffix:
+            result.append((series, source or None))
     return result
 
 

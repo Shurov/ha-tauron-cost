@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices. Zone 3 generation credit requires its generation statistic ID.",
+        "description": "Enter exact imported consumption and generation statistic IDs. Blank zones 1 and 2 use the legacy balanced sources; a blank zone 3 source disables that statistic. Check that each statistic matches the intended zone and energy direction.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -14,7 +14,9 @@
           "source_t2": "Zone 2 consumption statistic ID (optional)",
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "credit_t3": "Zone 3 generation credit (PLN/kWh)",
-          "generation_source_t3": "Zone 3 generation statistic ID (optional)"
+          "generation_source_t3": "Zone 3 generation statistic ID (optional)",
+          "generation_source_t1": "Zone 1 generation statistic ID (optional)",
+          "generation_source_t2": "Zone 2 generation statistic ID (optional)"
         }
       }
     },
@@ -23,14 +25,15 @@
       "already_configured": "Tauron Cost is already configured."
     },
     "error": {
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices. Zone 3 generation credit requires its generation statistic ID.",
+        "description": "Enter exact imported consumption and generation statistic IDs. Blank zones 1 and 2 use the legacy balanced sources; a blank zone 3 source disables that statistic. Check that each statistic matches the intended zone and energy direction.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -41,12 +44,15 @@
           "source_t2": "Zone 2 consumption statistic ID (optional)",
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "credit_t3": "Zone 3 generation credit (PLN/kWh)",
-          "generation_source_t3": "Zone 3 generation statistic ID (optional)"
+          "generation_source_t3": "Zone 3 generation statistic ID (optional)",
+          "generation_source_t1": "Zone 1 generation statistic ID (optional)",
+          "generation_source_t2": "Zone 2 generation statistic ID (optional)"
         }
       }
     },
     "error": {
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "source_not_found": "One or more specified statistics were not found. Import Tauron AMIplus data and check the IDs."
     }
   },
   "services": {

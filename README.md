@@ -6,9 +6,9 @@ The three consumption inputs can be mapped to exact `tauron_importer:` statistic
 IDs. For G13 enter the three **consumption** zone IDs, not the overall total;
 match each ID to the price for that zone. Leave the third ID empty for two
 zones. Empty zone 1 and 2 IDs retain the original G12 balanced-source defaults.
-Generation credits for zones 1 and 2 use the balanced G12 sources. To calculate
-zone 3 generation credit, provide its generation statistic ID and credit rate.
-The zone 3 generation source is independent of its consumption source.
+Generation sources are independently configurable for all three zones. Blank
+zones 1 and 2 use legacy balanced generation sources; blank zone 3 disables its
+credit. Select each source to match its tariff zone and energy direction.
 
 Each zone's configured price is applied to **all** historical hours; changing
 a price rebuilds the history using that price. Enter all applicable variable

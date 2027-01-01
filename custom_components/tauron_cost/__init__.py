@@ -9,8 +9,8 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, SERIES, SERVICE_RECALCULATE, CONF_PRICE_T3, CONF_CREDIT_T3, CONF_GENERATION_SOURCE_T3, CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3
-from .statistics import async_detect_prefix, async_update_all
+from .const import DOMAIN, SERIES, SERVICE_RECALCULATE, CONF_PRICE_T3, CONF_CREDIT_T3, CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3, CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3
+from .statistics import async_detect_prefix, async_update_all, async_rebuild_all
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,9 +25,7 @@ def _prices(entry: TauronCostEntry) -> dict[str, float]:
     for key in prices:
         if key in entry.options:
             prices[key] = float(entry.options[key])
-    prices[CONF_PRICE_T3] = float(entry.options.get(CONF_PRICE_T3, 0))
-    prices[CONF_CREDIT_T3] = float(entry.options.get(CONF_CREDIT_T3, 0))
-    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3, CONF_GENERATION_SOURCE_T3):
+    for key in (CONF_SOURCE_T1, CONF_SOURCE_T2, CONF_SOURCE_T3, CONF_GENERATION_SOURCE_T1, CONF_GENERATION_SOURCE_T2, CONF_GENERATION_SOURCE_T3):
         prices[key] = (entry.options.get(key) or "").strip()
     return prices
 
@@ -62,13 +60,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: TauronCostEntry) -> boo
 
 async def _async_options_updated(hass: HomeAssistant, entry: TauronCostEntry) -> None:
     """Rewrite cost statistics after a price change, then catch up to now."""
-    from homeassistant.components.recorder import get_instance
-    from homeassistant.components.recorder.statistics import clear_statistics
-
-    instance = get_instance(hass)
-    ids = [f"{DOMAIN}:{s.cost_key}" for s in SERIES] + [f"{DOMAIN}:cost_zone_3", f"{DOMAIN}:credit_zone_3"]
-    await instance.async_add_executor_job(clear_statistics, instance, ids)
-    await async_update_all(hass, entry.runtime_data, _prices(entry))
+    await async_rebuild_all(hass, entry.runtime_data, _prices(entry))
 
 
 def _register_service(hass: HomeAssistant) -> None:

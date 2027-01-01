@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices. Wartość energii oddanej w strefie 3 wymaga identyfikatora jej statystyki.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia i energii oddanej. Puste pola stref 1 i 2 używają dotychczasowych źródeł zbilansowanych; puste pole strefy 3 wyłącza odpowiednią statystykę. Sprawdź, czy każda statystyka odpowiada właściwej strefie i kierunkowi energii.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -14,7 +14,9 @@
           "source_t2": "Zone 2 consumption statistic ID (optional)",
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
-          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)"
+          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)",
+          "generation_source_t1": "Strefa 1: identyfikator statystyki energii oddanej (opcjonalnie)",
+          "generation_source_t2": "Strefa 2: identyfikator statystyki energii oddanej (opcjonalnie)"
         }
       }
     },
@@ -23,14 +25,15 @@
       "already_configured": "Tauron Cost jest już skonfigurowany."
     },
     "error": {
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "source_not_found": "Nie znaleziono jednej lub więcej podanych statystyk. Zaimportuj dane Tauron AMIplus i sprawdź identyfikatory."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Enter exact imported consumption statistic IDs; blank T1/T2 use legacy balanced sources and blank T3 disables that zone. Changing settings rebuilds cost history using current prices. Wartość energii oddanej w strefie 3 wymaga identyfikatora jej statystyki.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia i energii oddanej. Puste pola stref 1 i 2 używają dotychczasowych źródeł zbilansowanych; puste pole strefy 3 wyłącza odpowiednią statystykę. Sprawdź, czy każda statystyka odpowiada właściwej strefie i kierunkowi energii.",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -41,12 +44,15 @@
           "source_t2": "Zone 2 consumption statistic ID (optional)",
           "source_t3": "Zone 3 consumption statistic ID (optional)",
           "credit_t3": "Strefa 3: wartość energii oddanej (PLN/kWh)",
-          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)"
+          "generation_source_t3": "Strefa 3: identyfikator statystyki energii oddanej (opcjonalnie)",
+          "generation_source_t1": "Strefa 1: identyfikator statystyki energii oddanej (opcjonalnie)",
+          "generation_source_t2": "Strefa 2: identyfikator statystyki energii oddanej (opcjonalnie)"
         }
       }
     },
     "error": {
-      "invalid_source": "Enter an exact tauron_importer: statistic ID."
+      "invalid_source": "Enter an exact tauron_importer: statistic ID.",
+      "source_not_found": "Nie znaleziono jednej lub więcej podanych statystyk. Zaimportuj dane Tauron AMIplus i sprawdź identyfikatory."
     }
   },
   "services": {

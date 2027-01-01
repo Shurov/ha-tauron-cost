@@ -40,8 +40,8 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
                                            "source_t3": "tauron_importer:meter_consumption_zone_3"})
         self.assertEqual(series[0][1], "tauron_importer:meter_consumption_zone_1")
         self.assertIsNone(series[1][1])
-        self.assertEqual(series[-1][0].cost_key, "cost_zone_3")
-        self.assertEqual(series[-1][1], "tauron_importer:meter_consumption_zone_3")
+        mapped = {item.cost_key: source for item, source in series}
+        self.assertEqual(mapped["cost_zone_3"], "tauron_importer:meter_consumption_zone_3")
 
     async def test_consumption_is_priced_and_accumulated(self):
         starts = [datetime(2024, 12, 31, 12, tzinfo=timezone.utc),
@@ -71,3 +71,31 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
             count = await stats.async_update_all(object(), "", options)
         self.assertEqual(count, 1)
         self.assertEqual(saved[0]["sum"], 3)
+
+    async def test_all_six_sources_and_rates(self):
+        options = {}
+        for zone in (1, 2, 3):
+            options[f"source_t{zone}"] = f"tauron_importer:consumption_{zone}"
+            options[f"generation_source_t{zone}"] = f"tauron_importer:generation_{zone}"
+            options[f"price_t{zone}"] = zone
+            options[f"credit_t{zone}"] = zone / 10
+        written = {}
+        async def changes(hass, source, start):
+            return [(datetime(2025, 1, 1, tzinfo=timezone.utc), 10)]
+        def save(hass, metadata, points):
+            written[metadata["statistic_id"]] = points[0]["sum"]
+        with patch.object(stats, "_last_cost", AsyncMock(return_value=(None, 0))), \
+             patch.object(stats, "_importer_changes", side_effect=changes), \
+             patch.object(stats, "async_add_external_statistics", side_effect=save):
+            self.assertEqual(await stats.async_update_all(object(), "", options), 6)
+        for zone in (1, 2, 3):
+            self.assertEqual(written[f"tauron_cost:cost_zone_{zone}"], zone * 10)
+            self.assertEqual(written[f"tauron_cost:credit_zone_{zone}"], zone)
+
+    async def test_rebuild_never_writes_if_any_explicit_source_missing(self):
+        with patch.object(stats, "async_source_ids", AsyncMock(return_value={"tauron_importer:ok"})), \
+             patch.object(stats, "_importer_changes", AsyncMock(return_value=[(datetime(2025, 1, 1, tzinfo=timezone.utc), 1)])), \
+             patch.object(stats, "get_instance") as recorder:
+            with self.assertRaises(ValueError):
+                await stats.async_rebuild_all(object(), "", {"source_t1":"tauron_importer:ok", "source_t3":"tauron_importer:missing"})
+            recorder.assert_not_called()
