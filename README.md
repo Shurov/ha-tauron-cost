@@ -13,10 +13,12 @@ credit. Select each source to match its tariff zone and energy direction.
 Each zone optionally accepts a dated price history as a JSON object, for example
 `{"2023-01-01": 0.85, "2025-01-01": 1.10}`. Dates are inclusive and use
 Home Assistant's local time zone. The earliest date must cover the earliest
-imported hour. To change a price, retain the earlier entries and add a new date;
-changing configuration rebuilds the cost history. If the history is blank,
-the single configured price is applied to **all** historical hours. Enter all
-applicable variable charges and taxes to get a useful bill estimate.
+imported hour. Include the currently effective price in the history. To change
+a price, keep the earlier entries and add the new price with its effective date.
+A filled history supplies every price for that zone. The required Zone 1 and
+Zone 2 prices in **Electricity import prices** apply when their respective
+histories are blank. In that case the single price covers **all** hours.
+Enter variable charges and taxes from your bill when calculating each rate.
 
 This development version has not yet been validated against a live HA instance.
 Back up Home Assistant before trying it. Corrections to already imported source
