@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption and generation statistic IDs. Blank zones 1 and 2 use the legacy balanced sources; a blank zone 3 source disables that statistic. Check that each statistic matches the intended zone and energy direction.",
+        "description": "Enter exact consumption and generation statistic IDs for each tariff zone. Blank fields for Zones 1 and 2 use the legacy balanced statistics. If the Zone 3 generation field is blank, the integration looks for its matching export statistic for the same meter and data type (raw or balanced).",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -33,7 +33,7 @@
     "step": {
       "init": {
         "title": "Tauron zone prices",
-        "description": "Enter exact imported consumption and generation statistic IDs. Blank zones 1 and 2 use the legacy balanced sources; a blank zone 3 source disables that statistic. Check that each statistic matches the intended zone and energy direction.",
+        "description": "Enter exact consumption and generation statistic IDs for each tariff zone. Blank fields for Zones 1 and 2 use the legacy balanced statistics. If the Zone 3 generation field is blank, the integration looks for its matching export statistic for the same meter and data type (raw or balanced).",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",

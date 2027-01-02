@@ -27,11 +27,7 @@ from .const import (
     IMPORTER_SOURCE,
     SERIES,
     CostSeries,
-    CONF_SOURCE_T1,
-    CONF_SOURCE_T2,
     CONF_SOURCE_T3,
-    CONF_PRICE_T3,
-    CONF_CREDIT_T3,
     CONF_GENERATION_SOURCE_T3,
 )
 
@@ -163,12 +159,12 @@ async def async_rebuild_all(hass, prefix, options):
     """Read and calculate all available source data before an atomic replacement."""
     ids = await async_source_ids(hass)
     prepared = []
-    for series, explicit in configured_series(options):
-        source = explicit or (f"{prefix}{series.importer_suffix}" if prefix else "")
+    for series, selected_source in configured_series(options):
+        source = selected_source or (f"{prefix}{series.importer_suffix}" if prefix else "")
         if source not in ids:
-            if explicit:
+            if (options.get(series.source_option) or "").strip():
                 raise ValueError(f"Source statistic not found: {source}")
-            _LOGGER.warning("Skipping unavailable legacy source %s", source or series.importer_suffix)
+            _LOGGER.warning("Skipping unavailable default source %s", source or series.importer_suffix)
             continue
         changes = await _importer_changes(hass, source, dt_util.utc_from_timestamp(0))
         if not changes:
@@ -207,17 +203,27 @@ async def async_rebuild_all(hass, prefix, options):
 
 
 def configured_series(options: dict) -> list[tuple[CostSeries, str | None]]:
-    """Use explicit consumption statistics when supplied; preserve G12 defaults."""
+    """Resolve series sources, preserving overrides and legacy G12 defaults."""
     result = []
+    zone_3_consumption = (options.get(CONF_SOURCE_T3) or "").strip()
+    consumption_suffix = "_consumption_zone_3"
     for series in SERIES:
         source = (options.get(series.source_option) or "").strip()
+        if (
+            not source
+            and series.source_option == CONF_GENERATION_SOURCE_T3
+            and zone_3_consumption.startswith(f"{IMPORTER_SOURCE}:")
+            and zone_3_consumption.endswith(consumption_suffix)
+        ):
+            # Keep the meter and any "balanced" qualifier from the import ID.
+            source = zone_3_consumption.removesuffix(consumption_suffix) + "_generation_zone_3"
         if source or series.importer_suffix:
             result.append((series, source or None))
     return result
 
 
 async def async_update_all(hass: HomeAssistant, prefix: str, prices: dict) -> int:
-    """Extend all four cost statistics. Returns total points written."""
+    """Extend configured cost and credit statistics. Return total points written."""
     total = 0
     for series, source in configured_series(prices):
         price = prices.get(series.price_option, series.default_price)

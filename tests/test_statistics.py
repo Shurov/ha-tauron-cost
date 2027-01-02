@@ -72,6 +72,75 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(count, 1)
         self.assertEqual(saved[0]["sum"], 3)
 
+    async def test_third_zone_credit_uses_matching_importer_generation(self):
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        for prefix in ("tauron_importer:meter_", "tauron_importer:meter_balanced_"):
+            for has_generation in (False, True):
+                with self.subTest(prefix=prefix, has_generation=has_generation):
+                    consumption = f"{prefix}consumption_zone_3"
+                    generation = f"{prefix}generation_zone_3"
+                    changes_by_id = {consumption: [(start, 2)]}
+                    if has_generation:
+                        changes_by_id[generation] = [(start, 4)]
+                    options = {"source_t3": consumption, "price_t3": 2, "credit_t3": 0.75}
+                    written = {}
+
+                    async def changes(hass, source, start):
+                        return changes_by_id.get(source, [])
+
+                    def save(hass, metadata, points):
+                        written[metadata["statistic_id"]] = points[0]["sum"]
+
+                    with patch.object(stats, "_last_cost", AsyncMock(return_value=(None, 0))), \
+                         patch.object(stats, "_importer_changes", side_effect=changes), \
+                         patch.object(stats, "async_add_external_statistics", side_effect=save):
+                        count = await stats.async_update_all(object(), "", options)
+                    self.assertEqual(count, 2 if has_generation else 1)
+                    self.assertEqual(written["tauron_cost:cost_zone_3"], 4)
+                    if has_generation:
+                        self.assertEqual(written["tauron_cost:credit_zone_3"], 3)
+                    else:
+                        self.assertNotIn("tauron_cost:credit_zone_3", written)
+
+    def test_explicit_third_zone_generation_overrides_matching_source(self):
+        source = "tauron_importer:other_meter_generation_zone_3"
+        options = {
+            "source_t3": "tauron_importer:meter_consumption_zone_3",
+            "generation_source_t3": source,
+        }
+        sources = {series.cost_key: value for series, value in stats.configured_series(options)}
+        self.assertEqual(sources["credit_zone_3"], source)
+        options = {"source_t3": "tauron_importer:custom_peak_consumption"}
+        self.assertNotIn("credit_zone_3", {series.cost_key for series, _ in stats.configured_series(options)})
+
+    async def test_rebuild_uses_matching_generation_only_when_available(self):
+        consumption = "tauron_importer:meter_consumption_zone_3"
+        generation = "tauron_importer:meter_generation_zone_3"
+        options = {"source_t3": consumption, "price_t3": 2, "credit_t3": 0.75}
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        for has_generation in (False, True):
+            with self.subTest(has_generation=has_generation):
+                ids = {consumption, "tauron_importer:other_meter_generation_zone_3",
+                       "tauron_importer:meter_balanced_generation_zone_3"}
+                if has_generation:
+                    ids.add(generation)
+                instance = types.SimpleNamespace(queue_task=lambda task: task.run(instance))
+                tasks = {"homeassistant.components.recorder.tasks": types.SimpleNamespace(RecorderTask=object)}
+                with patch.dict(sys.modules, tasks), \
+                     patch.object(stats, "async_source_ids", AsyncMock(return_value=ids)), \
+                     patch.object(stats, "_importer_changes", AsyncMock(return_value=[(start, 4)])), \
+                     patch.object(stats, "get_instance", return_value=instance), \
+                     patch.object(stats, "_replace_statistics") as replace:
+                    await stats.async_rebuild_all(object(), "", options)
+                written = {
+                    metadata["statistic_id"]: points[0]["sum"]
+                    for metadata, points in replace.call_args.args[1]
+                }
+                expected = {"tauron_cost:cost_zone_3": 8}
+                if has_generation:
+                    expected["tauron_cost:credit_zone_3"] = 3
+                self.assertEqual(written, expected)
+
     async def test_all_six_sources_and_rates(self):
         options = {}
         for zone in (1, 2, 3):

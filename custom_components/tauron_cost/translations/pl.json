@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia i energii oddanej. Puste pola stref 1 i 2 używają dotychczasowych źródeł zbilansowanych; puste pole strefy 3 wyłącza odpowiednią statystykę. Sprawdź, czy każda statystyka odpowiada właściwej strefie i kierunkowi energii.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia i energii oddanej. Puste pola stref 1 i 2 używają dotychczasowych źródeł zbilansowanych. Jeśli pole energii oddanej dla strefy 3 jest puste, integracja szuka odpowiadającej statystyki dla tego samego licznika i rodzaju danych (surowych lub zbilansowanych).",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",
@@ -33,7 +33,7 @@
     "step": {
       "init": {
         "title": "Ceny stref Tauron",
-        "description": "Podaj dokładne identyfikatory statystyk zużycia i energii oddanej. Puste pola stref 1 i 2 używają dotychczasowych źródeł zbilansowanych; puste pole strefy 3 wyłącza odpowiednią statystykę. Sprawdź, czy każda statystyka odpowiada właściwej strefie i kierunkowi energii.",
+        "description": "Podaj dokładne identyfikatory statystyk zużycia i energii oddanej. Puste pola stref 1 i 2 używają dotychczasowych źródeł zbilansowanych. Jeśli pole energii oddanej dla strefy 3 jest puste, integracja szuka odpowiadającej statystyki dla tego samego licznika i rodzaju danych (surowych lub zbilansowanych).",
         "data": {
           "price_t1": "Zone 1 import price (PLN/kWh)",
           "price_t2": "Zone 2 import price (PLN/kWh)",

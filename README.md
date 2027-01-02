@@ -7,8 +7,11 @@ IDs. For G13 enter the three **consumption** zone IDs, not the overall total;
 match each ID to the price for that zone. Leave the third ID empty for two
 zones. Empty zone 1 and 2 IDs retain the original G12 balanced-source defaults.
 Generation sources are independently configurable for all three zones. Blank
-zones 1 and 2 use legacy balanced generation sources; blank zone 3 disables its
-credit. Select each source to match its tariff zone and energy direction.
+zones 1 and 2 use the legacy balanced generation sources. If the Zone 3
+generation field is blank, the integration looks for the matching export
+statistic for the same meter and zone, using the same raw or balanced data as
+the Zone 3 consumption statistic. An explicit generation ID overrides this
+lookup.
 
 Each zone's configured price is applied to **all** historical hours; changing
 a price rebuilds the history using that price. Enter all applicable variable
@@ -39,7 +42,7 @@ import prices and generation credit rates for each configured zone.
 - Home Assistant 2025.8.0+
 - The **Tauron AMIplus** integration set up and having imported zone statistics
   (the legacy balanced zone 1/2 sources or explicit consumption zone IDs).
-  Zone 3 generation credit also requires an explicit generation statistic ID.
+  Zone 3 generation credit requires an imported Zone 3 export statistic.
 
 ## Setup
 
@@ -47,12 +50,13 @@ import prices and generation credit rates for each configured zone.
 2. Settings → Devices & Services → Add Integration → **Tauron Cost**.
    Enter the PLN/kWh import prices and generation credit rates for your zones
    (defaults are placeholders — use your own from the invoice). For G13, provide
-   the three consumption statistic IDs and, if applicable, the zone 3 generation ID.
+   the three consumption statistic IDs. If the matching Zone 3 export statistic
+   uses a different ID pattern, enter its ID explicitly.
 
 The cost and credit statistics (`tauron_cost:cost_zone_1/2/3` and
 `tauron_cost:credit_zone_1/2/3`) are updated every few hours. Zone 3 statistics
-are created only when their respective source IDs are configured. Wire them in
-the Energy dashboard as the grid source's cost / compensation.
+appear when their sources have hourly data. Wire them in the Energy dashboard
+as the grid source's cost / compensation.
 
 Change prices anytime via **Configure** — the cost history is rebuilt. The
 `tauron_cost.recalculate` service forces an immediate catch-up.
